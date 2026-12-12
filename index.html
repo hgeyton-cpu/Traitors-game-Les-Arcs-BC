@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traitors host console</title>
+<meta name="claude:search" content="Host console for a ski trip social deduction game run by the trip organiser. It runs the Round Table, banishments, murders, a public board, private Traitor links and night briefings, all by player number. Data stays in the browser and moves between devices with save codes and an optional host PIN.">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#17202a;--mute:#5a6675;--line:#d8dee6;--acc:#1c5cb8;--acc2:#fff;--bad:#b3261e;--good:#17753a;--pill:#e8edf4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--ink:#e6ecf3;--mute:#98a5b4;--line:#2b3644;--acc:#5b9bff;--acc2:#0b1320;--bad:#ff8a80;--good:#6fd39a;--pill:#222d3b}}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 96px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h2{font-size:1.2rem;margin:.1em 0 .5em}
+main{max-width:720px;margin:0 auto;padding:6px 14px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--pill);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.btn{min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc2)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.good{border-color:var(--good);color:var(--good)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;width:100%}
+textarea{min-height:0}
+label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
+.say{border-left:4px solid var(--acc);background:var(--pill);border-radius:8px;padding:10px 12px;margin:10px 0;white-space:pre-wrap}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--bad);font-weight:600}
+.ok{color:var(--good);font-weight:600}
+.msgwrap{max-width:720px;margin:0 auto;padding:4px 14px}
+.msgwrap p{margin:6px 0}
+.copy{min-height:72px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:10px 0}
+.num{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px system-ui;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.num.on{background:var(--acc);border-color:var(--acc);color:var(--acc2)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
+.tab{flex:1;min-height:58px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:0}
+.tab.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:8px 0}
+.steps li{padding:6px 10px;border-radius:999px;background:var(--pill);color:var(--mute);font-size:14px}
+.steps li.cur{background:var(--acc);color:var(--acc2);font-weight:700}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.big{font-size:1.7rem;font-weight:700;margin:6px 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 14px}
+.reveal{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,8,12,.95);color:#fff;z-index:20;padding:24px;text-align:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.reveal.show{display:flex}
+.reveal .big{font-size:2.4rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="top" class="top"></div>
+<div id="msg" class="msgwrap"></div>
+<main id="app"></main>
+<nav id="nav" class="nav"></nav>
+<div id="rv" class="reveal"></div>
+<script>
+/* Les Arcs Traitors host console. Players are numbers only. Data stays in this browser; codes carry it to other devices. */
+const $=id=>document.getElementById(id);
+const STORE='les-arcs-host-v3';
+const DEF={count:52,traitors:5,days:7,first:'2026-12-12',perDay:2,mx:1,minutes:15,meet:'20:30',deadline:'23:00',playUrl:'',lodgeUrl:'',pin:''};
+const TABS=[['tonight','Tonight'],['board','Board'],['reveal','Reveal'],['traitors','Traitors'],['guide','Guide'],['settings','Settings']];
+const HOSTVIEW={tonight:1,reveal:1,traitors:1,settings:1};
+const PH={setup:'Not started',talk:'Talking',ballot:'Ballot',tally:'Counting',tie:'Re-vote',banish:'Result',news:'News from last night',night:'Night',over:'Game over'};
+const ROUND=['talk','ballot','tally','tie','banish'];
+const WIN={'traitors-out':'The Faithful win. Every Traitor has been banished.','no-faithful':'The Traitors win. No Faithful are left in the game.','final-day':'The Traitors win. Some of them were still in the game after the final Round Table.'};
+function fresh(keep){return{cfg:keep&&keep.cfg?keep.cfg:{...DEF},started:false,gid:'',setupOff:[],setupPis:0,players:[],day:1,round:1,phase:'setup',endAt:0,votes:[],tied:[],target:0,picks:[],sent:{},briefed:0,pisteurUsed:false,pisteurNote:'',msg:'',winner:'',log:[]};}
+let S=fresh(null);
+const undo=[];
+const U={tab:'tonight',unlocked:false,error:'',notice:'',armed:'',box:''};
+let holdT=0;
+const P=n=>S.players.find(p=>p.num===n);
+const living=role=>S.players.filter(p=>p.status==='alive'&&(!role||p.role===role));
+const offNums=()=>S.players.filter(p=>p.role==='off').map(p=>p.num);
+const range=n=>Array.from({length:n},(_,i)=>i+1);
+const nightNeed=()=>Math.min(S.cfg.mx,living('on').length);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function parseNum(raw){const m=/^#?\s*(\d+)$/.exec(String(raw).trim());return m?Number(m[1]):NaN;}
+function newId(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);}
+function dayLabel(d){const[y,m,dd]=String(S.cfg.first).split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+d-1)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}
+function utf8ToB64(s){const b=new TextEncoder().encode(s);let t='';b.forEach(x=>{t+=String.fromCharCode(x);});return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64ToUtf8(s){let t=String(s).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+function packCode(pre,obj){return pre+':'+utf8ToB64(JSON.stringify(obj));}
+function codeFrom(text,pre){const m=new RegExp(pre+':([A-Za-z0-9_\\-]+)').exec(String(text));return m?m[1]:'';}
+function decodeCode(body){let d=null;try{d=JSON.parse(b64ToUtf8(body));}catch(e){d=null;}if(!d||d.v!==1)throw new Error('That code is damaged. Ask for it to be sent again.');return d;}
+function baseOf(u){return String(u||'').split('#')[0].trim();}
+function save(){try{localStorage.setItem(STORE,JSON.stringify({v:3,s:S,tab:U.tab}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d&&d.s&&d.s.cfg){S={...fresh(null),...d.s};S.cfg={...DEF,...d.s.cfg};if(TABS.some(t=>t[0]===d.tab))U.tab=d.tab;}}catch(e){}}
+function act(fn){const snap=JSON.stringify(S);U.notice='';U.box='';try{fn();undo.push(snap);if(undo.length>40)undo.shift();U.error='';}catch(e){S=JSON.parse(snap);U.error=(e&&e.message)||'That did not work. Try again.';}save();render();}
+function doUndo(){if(!undo.length){U.error='Nothing to undo.';U.notice='';}else{S=JSON.parse(undo.pop());U.error='';U.notice='Undone.';}save();render();}
+function setTab(k){U.tab=k;U.error='';U.notice='';U.box='';U.armed='';save();render();}
+function copyText(text,ok){
+  const done=()=>{U.notice=ok;U.box='';render();};
+  const fallback=()=>{let yes=false;try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();yes=document.execCommand('copy');document.body.removeChild(ta);}catch(e){yes=false;}
+    if(yes)done();else{U.notice='';U.error='Could not copy here. Tap the box below and copy it by hand.';U.box=text;render();}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);return;}}catch(e){}
+  fallback();
+}
+/* ---------- setup ---------- */
+function buildPlayers(count,offList,pis){return range(count).map(n=>({num:n,role:offList.includes(n)?'off':'on',pisteur:n===pis,status:'alive',how:'',day:0,shown:false,seen:false}));}
+function toggleOff(n){
+  if(S.started)throw new Error('The game has started.');
+  const i=S.setupOff.indexOf(n);
+  if(i>=0){S.setupOff.splice(i,1);return;}
+  if(S.setupOff.length>=S.cfg.traitors)throw new Error(`Already ${S.cfg.traitors} Traitors. Tap one off first.`);
+  S.setupOff.push(n);S.setupOff.sort((a,b)=>a-b);
+}
+function startGame(){
+  if(S.started)throw new Error('A game is already running. Erase it first, in Settings.');
+  const c=S.cfg,off=S.setupOff.slice().sort((a,b)=>a-b),pis=S.setupPis||0;
+  if(off.length&&off.length!==c.traitors)throw new Error(`You chose ${off.length} Traitors, but the game has ${c.traitors}. Choose ${c.traitors}, or choose none to pick at random.`);
+  if(pis&&(pis<1||pis>c.count))throw new Error('The Detective number is not on the list.');
+  if(pis&&off.includes(pis))throw new Error('The Detective has to be Faithful. Choose another number.');
+  const chosen=off.length?off:shuffle(range(c.count).filter(n=>n!==pis)).slice(0,c.traitors).sort((a,b)=>a-b);
+  S={...fresh(S),started:true,gid:newId(),players:buildPlayers(c.count,chosen,pis),day:1,round:1,phase:'talk'};
+  S.log=[`Game started: ${c.count} players, ${c.traitors} Traitors.`];
+  U.notice='Game started. Open Tonight to run the first Round Table.';
+}
+function setupAndStart(){saveSettings();startGame();}
+/* ---------- Round Table: talk, ballot, count, banish ---------- */
+function startTimer(){if(S.phase!=='talk')throw new Error('The timer runs during the talk.');S.endAt=Date.now()+S.cfg.minutes*60000;}
+function toBallot(){if(S.phase!=='talk')throw new Error('Ballot time comes after the talk.');S.phase='ballot';}
+function toTally(){if(S.phase!=='ballot')throw new Error('Start the ballot first.');S.phase='tally';S.votes=[];}
+function backToCount(){S.phase='tally';S.target=0;}
+function tallyCounts(){const c={};S.votes.forEach(n=>{c[n]=(c[n]||0)+1;});return c;}
+function addVote(){
+  if(S.phase!=='tally'&&S.phase!=='tie')throw new Error('Votes are counted after the ballot.');
+  const n=parseNum($('vote').value);
+  if(isNaN(n))throw new Error('Type a player number, like 17.');
+  const p=P(n);
+  if(!p||p.status!=='alive')throw new Error(`No one with number ${n} is still in the game.`);
+  if(S.phase==='tie'&&!S.tied.includes(n))throw new Error('In this re-vote, only the tied numbers can be voted for.');
+  S.votes.push(n);
+}
+function undoVote(){if(!S.votes.length)throw new Error('No votes to undo.');S.votes.pop();}
+function countVotes(){
+  if(S.phase!=='tally'&&S.phase!=='tie')throw new Error('Count after the ballot.');
+  if(!S.votes.length)throw new Error('No votes yet. Type the numbers from the slips first.');
+  const c=tallyCounts(),top=Math.max(...Object.values(c));
+  const lead=Object.keys(c).map(Number).filter(n=>c[n]===top).sort((a,b)=>a-b);
+  if(lead.length===1){S.target=lead[0];S.tied=[];S.phase='banish';return;}
+  S.tied=lead;S.votes=[];S.phase='tie';S.log.push(`Day ${S.day}: tie between ${lead.join(' and ')}. Re-vote.`);
+}
+function confirmBanish(){
+  if(S.phase!=='banish')throw new Error('Count the slips first.');
+  const p=P(S.target);
+  if(!p||p.status!=='alive')throw new Error('That number is already out.');
+  p.status='out';p.how='banished';p.day=S.day;p.shown=true;
+  S.log.push(`Day ${S.day}: number ${p.num} banished (${p.role==='off'?'Traitor':'Faithful'}).`);
+  S.target=0;S.votes=[];S.tied=[];S.endAt=0;
+  if(!living('off').length){finish('traitors-out');return;}
+  if(!living('on').length){finish('no-faithful');return;}
+  S.round+=1;
+  if(S.round<=S.cfg.perDay){S.phase='talk';return;}
+  if(S.day>=S.cfg.days){finish('final-day');return;}
+  S.phase='night';S.picks=[];
+}
+function finish(w){S.winner=w;S.phase='over';S.endAt=0;S.picks=[];S.votes=[];S.tied=[];S.target=0;S.log.push(WIN[w]);}
+/* ---------- news, night and murders ---------- */
+function showNews(){
+  if(S.phase!=='news')throw new Error('The news comes at the start of the day.');
+  S.players.forEach(p=>{if(p.how==='murdered')p.shown=true;});
+  S.phase='talk';S.round=1;S.endAt=0;
+  S.log.push(`Day ${S.day}: news from last night shown.`);
+}
+function togglePick(n){
+  if(S.phase!=='night')throw new Error('Picks are made at night.');
+  const i=S.picks.indexOf(n);
+  if(i>=0){S.picks.splice(i,1);return;}
+  const p=P(n);
+  if(!p||p.status!=='alive'||p.role!=='on')throw new Error(`Number ${n} cannot be taken.`);
+  if(S.picks.length>=nightNeed())throw new Error(`Tonight takes ${nightNeed()}. Untap one first.`);
+  S.picks.push(n);S.picks.sort((a,b)=>a-b);
+}
+function randomPicks(){if(S.phase!=='night')throw new Error('Picks are made at night.');S.picks=shuffle(living('on').map(p=>p.num)).slice(0,nightNeed()).sort((a,b)=>a-b);}
+function importPicks(text){
+  if(S.phase!=='night')throw new Error('Pick codes are used at night.');
+  const body=codeFrom(text,'MU1');
+  if(!body)throw new Error('That is not a pick code. It starts with MU1.');
+  const d=decodeCode(body);
+  if(d.gid!==S.gid)throw new Error('That pick is for a different game.');
+  if(d.n!==S.day)throw new Error(`That pick is for night ${d.n}. Tonight is night ${S.day}.`);
+  if(!Array.isArray(d.pick))throw new Error('That pick code is damaged.');
+  const pick=[...new Set(d.pick.map(Number))].sort((a,b)=>a-b);
+  const k=nightNeed();
+  if(pick.length!==k)throw new Error(`That pick has ${pick.length} number${pick.length===1?'':'s'}. Tonight needs ${k}.`);
+  pick.forEach(n=>{const p=P(n);if(!p||p.status!=='alive'||p.role!=='on')throw new Error(`Number ${n} cannot be taken. Ask for a new pick.`);});
+  S.picks=pick;
+  U.notice='Pick received. Check it, then record the murders.';
+}
+function importPicksBox(){importPicks($('pickcode').value);}
+function recordMurders(){
+  if(S.phase!=='night')throw new Error('Murders are recorded at night, after the Round Table.');
+  const k=nightNeed();
+  if(S.picks.length!==k)throw new Error(`Tonight needs ${k}. You have ${S.picks.length}.`);
+  S.picks.forEach(n=>{const p=P(n);if(!p||p.status!=='alive'||p.role!=='on')throw new Error(`Number ${n} cannot be taken.`);p.status='out';p.how='murdered';p.day=S.day;p.shown=false;});
+  S.log.push(`Night ${S.day}: ${S.picks.join(', ')} murdered.`);
+  S.picks=[];
+  if(!living('on').length){finish('no-faithful');return;}
+  S.day+=1;S.round=1;S.phase='news';S.endAt=0;
+}
+/* ---------- Tonight: the run sheet ---------- */
+function clockText(){if(!S.endAt)return'Timer not started';const left=S.endAt-Date.now();if(left<=0)return"Time's up";const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);return`${m}:${String(s).padStart(2,'0')} left`;}
+function tick(){const el=$('clock');if(el&&S.phase==='talk')el.textContent=clockText();}
+function numBtn(n,on,handler){return`<button class="num${on?' on':''}" onclick="${handler}">${n}</button>`;}
+function viewTonight(){
+  if(!S.started)return`<div class="card"><h2>No game yet</h2><p>Open <b>Settings</b>, tap the Traitor numbers if you want to choose them, then tap <b>Start the game</b>.</p></div>`;
+  const cur=S.phase==='news'?0:ROUND.includes(S.phase)?1:S.phase==='night'?2:-1;
+  const labels=['News from last night',`Round Table ${S.round} of ${S.cfg.perDay}`,'Night: murders'];
+  return`<ol class="steps">${labels.map((l,i)=>`<li class="${i===cur?'cur':''}">${esc(l)}</li>`).join('')}</ol>${phaseCard()}`;
+}
+function phaseCard(){
+  switch(S.phase){
+    case'news':return newsCard();
+    case'talk':return talkCard();
+    case'ballot':return ballotCard();
+    case'tally':case'tie':return tallyCard();
+    case'banish':return banishCard();
+    case'night':return nightCard();
+    case'over':return overCard();
+  }
+  return'';
+}
+function newsSay(got){if(!got.length)return'Welcome back. Nobody was murdered last night. The Round Table is next.';const w=got.length>1?`numbers ${got.slice(0,-1).join(', ')} and ${got[got.length-1]}`:`number ${got[0]}`;return`Welcome back. Last night the Traitors murdered ${w}. They are out of the game. The board shows it now.`;}
+function newsCard(){const got=S.players.filter(p=>p.how==='murdered'&&!p.shown).map(p=>p.num);return`<div class="card"><h2>News from last night · Day ${S.day}</h2><div class="say">${esc(newsSay(got))}</div><p>Murdered in the night: <b>${got.length?got.join(', '):'nobody'}</b></p><div class="row"><button class="btn pri" onclick="act(showNews)">Show it on the board</button></div></div>`;}
+function talkCard(){
+  const opening=S.day===1&&S.round===1;
+  const say=opening
+    ?`Welcome to the game. Some of you are Traitors, and they know each other. Everyone else is Faithful. At each Round Table we vote people out. Each night the Traitors murder ${S.cfg.mx===1?'one':'two'} Faithful. You play by number, not by name. You have ${S.cfg.minutes} minutes to talk. Keep it kind. Argue about what people did, not who they are.`
+    :`Round Table ${S.round} of ${S.cfg.perDay}. You have ${S.cfg.minutes} minutes to talk. Keep it kind. Argue about what people did, not who they are.`;
+  return`<div class="card"><h2>${opening?'Opening Round Table':'Round Table'} · Day ${S.day}</h2><div class="say">${esc(say)}</div><p class="big" id="clock">${esc(clockText())}</p><div class="row"><button class="btn pri" onclick="act(startTimer)">${S.endAt?'Restart the timer':'Start the timer'}</button><button class="btn" onclick="act(toBallot)">Ballot time</button></div><p class="mute">Nobody is out until the ballot.</p></div>`;
+}
+function ballotCard(){return`<div class="card"><h2>Ballot · Day ${S.day}</h2><div class="say">Ballot time. Everyone still in the game votes, Traitors included. Write ONE number on a slip, not your own. Fold it and bring it to me.</div><div class="row"><button class="btn pri" onclick="act(toTally)">Slips are in: count them</button><button class="btn" onclick="act(()=>{S.phase='talk'})">Back to the talk</button></div></div>`;}
+function tallyCard(){
+  const tie=S.phase==='tie',c=tallyCounts();
+  const rows=Object.keys(c).map(Number).sort((a,b)=>c[b]-c[a]||a-b).map(n=>`<div class="trow"><b>${n}</b><span class="pill">${c[n]} vote${c[n]>1?'s':''}</span></div>`).join('');
+  const say=tie?`It is a tie between ${S.tied.join(' and ')}. Please write ONE of those numbers on a new slip. Fold it and bring it to me.`:'I am counting the slips now. Please stay seated.';
+  return`<div class="card"><h2>${tie?'Re-vote':'Count the slips'} · Day ${S.day}</h2><div class="say">${esc(say)}</div><label for="vote">Type the number on each slip</label><div class="row"><input id="vote" inputmode="numeric" autocomplete="off" placeholder="e.g. 17"><button class="btn pri" onclick="act(addVote)">Add vote</button></div><p class="mute">Slips counted: ${S.votes.length}</p>${rows}<div class="row"><button class="btn" onclick="act(undoVote)">Undo last vote</button><button class="btn pri" onclick="act(countVotes)">Count it</button></div></div>`;
+}
+function banishCard(){const t=S.target,n=tallyCounts()[t]||0;return`<div class="card"><h2>Banish number ${t}?</h2><p class="mute">${n} of ${S.votes.length} slips name number ${t}.</p><div class="say">Number ${t}, the votes are in. You are out of the game. The board now shows which side you were on. Thank you for playing.</div><div class="row"><button class="btn bad" onclick="act(confirmBanish)">Confirm: banish number ${t}</button><button class="btn" onclick="act(backToCount)">Back to the count</button></div></div>`;}
+function nightCard(){
+  const k=nightNeed();
+  return`<div class="card"><h2>Night ${S.day}</h2><div class="say">Night. The Traitors have work to do. Everyone else, sleep well.</div><p>Send the Traitors their briefing first, from the Traitors tab. They pick ${k} Faithful by ${esc(S.cfg.deadline)}.</p><div class="row"><button class="btn" onclick="setTab('traitors')">Open the Traitors tab</button></div><label for="pickcode">Paste the pick code from the Traitors (starts with MU1)</label><textarea id="pickcode" rows="2" placeholder="MU1:..."></textarea><div class="row"><button class="btn" onclick="act(importPicksBox)">Use this pick</button><button class="btn" onclick="act(randomPicks)">Pick at random</button></div><p>Chosen for tonight (${k} needed): <b>${S.picks.length?S.picks.join(', '):'none yet'}</b></p><div class="grid">${living('on').map(p=>numBtn(p.num,S.picks.includes(p.num),`act(()=>togglePick(${p.num}))`)).join('')}</div><div class="row"><button class="btn bad" onclick="act(recordMurders)">Record the murders</button></div></div>`;
+}
+function overCard(){return`<div class="card"><h2>Game over</h2><p><b>${esc(WIN[S.winner]||'The game has ended.')}</b></p><p class="mute">Before you erase anything, copy the save code in Settings. Erasing starts a new game.</p></div>`;}
+/* ---------- public board (what players can see) ---------- */
+function pubStatus(p){
+  if(p.status==='out'){
+    if(p.how==='banished')return p.role==='off'?'bf':'bo';
+    if(p.how==='murdered'&&(p.shown||S.phase==='over'))return'mu';
+    return'a';
+  }
+  if(S.phase==='over'&&p.role==='off')return'of';
+  return'a';
+}
+function boardPayload(){
+  const inRound=ROUND.includes(S.phase);
+  return{v:1,gid:S.gid,dt:S.started?dayLabel(S.day):'',day:S.day,days:S.cfg.days,ph:PH[S.phase]||'',ro:inRound?`Round Table ${S.round} of ${S.cfg.perDay}`:'',end:(S.phase==='talk'&&S.endAt)?S.endAt:0,mt:S.cfg.meet,dl:S.cfg.deadline,pd:S.cfg.perDay,mx:S.cfg.mx,msg:S.msg,win:S.phase==='over'?(WIN[S.winner]||''):'',ps:S.players.map(pubStatus)};
+}
+function saveMsg(){S.msg=String($('msgbox').value).trim().slice(0,400);U.notice='Message saved. Copy the board link again to send it.';}
+function copyBoard(){const base=baseOf(S.cfg.playUrl),code=packCode('LA1',boardPayload());copyText(base?base+'#'+code:code,'Board link copied. Post it in the main group.');}
+function viewBoard(){
+  if(!S.started)return`<div class="card"><h2>Board</h2><p class="mute">The board starts when the game does.</p></div>`;
+  const B=boardPayload();
+  const sides=B.ps.map((s,i)=>s==='bf'?`${i+1} Traitor`:s==='bo'?`${i+1} Faithful`:'').filter(Boolean).join(', ')||'none';
+  const mu=B.ps.map((s,i)=>s==='mu'?i+1:0).filter(Boolean).join(', ')||'none';
+  return`<div class="card"><h2>Board preview</h2><p class="mute">This is what the board page shows the players. Murders stay hidden until the news is shown.</p><p><b>${esc(B.dt)}</b> · Day ${B.day} of ${B.days} · ${esc(B.ph)}${B.ro?' · '+esc(B.ro):''}</p><p>Banished: ${esc(sides)}</p><p>Murdered in the night: ${esc(mu)}</p><label for="msgbox">Message on the board</label><textarea id="msgbox" rows="2">${esc(S.msg)}</textarea><div class="row"><button class="btn" onclick="act(saveMsg)">Save message</button><button class="btn pri" onclick="copyBoard()">Copy board link</button></div><p class="mute">Copy the board again after every change, then post the link in the main group.</p></div>`;
+}
+/* ---------- Reveal: press and hold a number to see a side ---------- */
+function viewReveal(){
+  if(!S.started)return`<div class="card"><p>Start the game first, in Settings.</p></div>`;
+  const seen=S.players.filter(p=>p.seen).length;
+  return`<div class="card"><h2>Reveal</h2><p class="mute">Each player comes to this phone, presses and holds their number for a moment, and sees their side. Let go to hide it.</p><p>Seen so far: <b>${seen}</b> of ${S.players.length}</p><div class="grid">${S.players.map(p=>`<button class="num${p.seen?' on':''}" onpointerdown="holdStart(${p.num})" onpointerup="holdEnd()" onpointercancel="holdEnd()" onpointerleave="holdEnd()">${p.num}</button>`).join('')}</div></div>`;
+}
+function holdStart(n){holdEnd();holdT=setTimeout(()=>{holdT=0;const p=P(n);if(!p)return;p.seen=true;save();const r=$('rv');r.innerHTML=roleHtml(p);r.className='reveal show';},150);}
+function holdEnd(){if(holdT){clearTimeout(holdT);holdT=0;}const r=$('rv');if(r.className.indexOf('show')>=0){r.className='reveal';r.innerHTML='';render();}}
+function roleHtml(p){const off=p.role==='off';return`<div>Number ${p.num}</div><div class="big">${off?'Traitor':'Faithful'}</div><div>${off?'You are a Traitor. Keep it secret.':'You are a Faithful. Keep it secret.'}${p.pisteur?'<br>You are also the Detective. The organiser will tell you about your one check.':''}</div><p style="opacity:.7;margin-top:18px">Let go to hide.</p>`;}
+/* ---------- Traitors tab: private links, night briefing, Detective check ---------- */
+function trCode(n){return packCode('TR1',{v:1,gid:S.gid,me:n,fellows:offNums().filter(x=>x!==n)});}
+function copyLink(n){const base=baseOf(S.cfg.lodgeUrl);copyText((base?base+'#':'')+trCode(n),`Link for number ${n} copied. Send it privately.`);}
+function markSent(n){S.sent[n]=!S.sent[n];}
+function briefCode(msg){return packCode('BR1',{v:1,gid:S.gid,n:S.day,d:dayLabel(S.day),dl:S.cfg.deadline,mx:nightNeed(),msg:String(msg||'').trim().slice(0,300),p:living('on').map(p=>p.num),t:living('off').map(p=>p.num)});}
+function copyBrief(){
+  if(S.phase!=='night'){U.error='Briefings go out at night.';render();return;}
+  const msg=$('brmsg')?$('brmsg').value:'';
+  const base=baseOf(S.cfg.lodgeUrl);
+  copyText((base?base+'#':'')+briefCode(msg),'Briefing copied. Paste it in the Traitors’ group.');
+}
+function markBriefed(){S.briefed=S.day;}
+function pisteurCheck(){
+  if(S.pisteurUsed)throw new Error('The Detective check is already used.');
+  const n=parseNum($('pischeck').value),p=P(n);
+  if(!p)throw new Error('Type a player number to check.');
+  S.pisteurUsed=true;S.pisteurNote=`Number ${n} is ${p.role==='off'?'Traitor':'Faithful'}.`;
+}
+function pisteurCard(){
+  const pis=S.players.find(p=>p.pisteur);
+  if(!pis)return`<div class="card"><h2>Detective</h2><p class="mute">No Detective in this game.</p></div>`;
+  if(S.pisteurUsed)return`<div class="card"><h2>Detective check</h2><p>Used. For the organiser only: ${esc(S.pisteurNote)}</p></div>`;
+  return`<div class="card"><h2>Detective check</h2><p>Number ${pis.num} is the Detective. They get one private check. Type the number they ask about, then tell them the answer in private.</p><label for="pischeck">Number to check</label><div class="row"><input id="pischeck" inputmode="numeric"><button class="btn pri" onclick="act(pisteurCheck)">Check it</button></div></div>`;
+}
+function briefCard(){
+  if(S.phase!=='night')return`<div class="card"><h2>Night briefing</h2><p class="mute">The briefing goes out at night, after the Round Table, so it lists who is still in the game.</p></div>`;
+  return`<div class="card"><h2>Night briefing · night ${S.day}</h2><p>Murders tonight: <b>${nightNeed()}</b>. Deadline <b>${esc(S.cfg.deadline)}</b>.</p><label for="brmsg">Message to the Traitors’ group (optional)</label><textarea id="brmsg" rows="2"></textarea><div class="row"><button class="btn pri" onclick="copyBrief()">Copy briefing link</button><button class="btn${S.briefed===S.day?' good':''}" onclick="act(markBriefed)">${S.briefed===S.day?'Briefing sent':'Mark briefing sent'}</button></div><p class="mute">Paste it into the Traitors’ WhatsApp group only.</p></div>`;
+}
+function viewTraitors(){
+  if(!S.started)return`<div class="card"><p>Start the game first, in Settings.</p></div>`;
+  const base=baseOf(S.cfg.lodgeUrl);
+  let h=`<div class="card"><h2>Traitor links</h2><p class="mute">Each Traitor gets a private link. Send it one to one, never in the main group. Tap Mark sent once it has gone.</p>${base?'':'<p class="mute">No Traitors’ Room address is saved yet, so Copy link gives a code. Paste the address in Settings to get a full link.</p>'}`;
+  S.players.filter(p=>p.role==='off').forEach(p=>{
+    h+=`<div class="trow"><b>${p.num}</b><span class="pill">${p.status==='alive'?'in the game':'out'}</span><button class="btn sm" onclick="copyLink(${p.num})">Copy link</button><button class="btn sm${S.sent[p.num]?' good':''}" onclick="act(()=>markSent(${p.num}))">${S.sent[p.num]?'Sent':'Mark sent'}</button></div>`;
+  });
+  return h+'</div>'+briefCard()+pisteurCard();
+}
+/* ---------- Guide: what to say ---------- */
+function viewGuide(){
+  return`<div class="card"><h2>Before the first Round Table</h2><ol><li>Settings: set the number of players, tap the Traitor numbers (or leave them empty for a random pick), and choose a Detective if you want one.</li><li>Tap Start the game.</li><li>Traitors tab: copy each Traitor link and send it one to one. Tap Mark sent.</li><li>Saturday, before the first Round Table: everyone comes to the Reveal tab, presses their number and sees their side.</li></ol></div>
+  <div class="card"><h2>What to say</h2>
+  <p class="mute">Opening (first Round Table)</p><div class="say">Welcome to the game. Some of you are Traitors, and they know each other. Everyone else is Faithful. At each Round Table we vote people out. Each night the Traitors murder ${S.cfg.mx===1?'one':'two'} Faithful. You play by number, not by name. You have ${S.cfg.minutes} minutes to talk. Keep it kind. Argue about what people did, not who they are.</div>
+  <p class="mute">Ballot</p><div class="say">Ballot time. Everyone still in the game votes, Traitors included. Write ONE number on a slip, not your own. Fold it and bring it to me.</div>
+  <p class="mute">Banishment</p><div class="say">Number 17, the votes are in. You are out of the game. The board now shows which side you were on. Thank you for playing.</div>
+  <p class="mute">Night</p><div class="say">Night. The Traitors have work to do. Everyone else, sleep well.</div>
+  <p class="mute">Next meeting, before the Round Table</p><div class="say">Welcome back. Last night the Traitors murdered number 17 and number 30. They are out of the game. The board shows it now.</div>
+  <p class="mute">Game over</p><div class="say">Game over. The result is on the board. Thank you all. Well played.</div></div>
+  <div class="card"><h2>How the game works</h2><ul>
+  <li>Each Round Table, everyone still in the game votes for one number. Settings sets how many banishments happen each day, from one to two. A tie means a re-vote between the tied numbers only.</li>
+  <li>Each night, the Traitors murder the number of Faithful set in Settings, by the murder deadline. The news comes at the start of the next meeting.</li>
+  <li>The Faithful win when every Traitor is banished. The Traitors win when no Faithful are left, or when any Traitors are still in the game after the final Round Table.</li>
+  <li>The Detective is a Faithful with one private check of one number, given by the organiser.</li></ul></div>
+  <div class="card"><h2>Keep it safe</h2><ul>
+  <li>Safety on the trip comes first. The trip leader decides about anyone who has to leave the game.</li>
+  <li>Keep it kind. No comments about looks, home life or anything personal.</li>
+  <li>Play by number only. Do not write anyone's details in the app or the group.</li>
+  <li>Keep the save code and the Traitor links private. Never post them in the main group.</li></ul></div>`;
+}
+/* ---------- Settings ---------- */
+function saveSettings(){
+  const v=id=>String($(id).value==null?'':$(id).value).trim();
+  const int=(id,lo,hi,label)=>{const t=v(id);if(!/^\d+$/.test(t)||Number(t)<lo||Number(t)>hi)throw new Error(`${label} must be a whole number from ${lo} to ${hi}.`);return Number(t);};
+  const hm=(id,label)=>{if(!/^\d{1,2}:\d{2}$/.test(v(id)))throw new Error(`${label} must look like 20:30.`);return v(id);};
+  const c={...S.cfg};
+  c.minutes=int('f-minutes',1,60,'Round Table minutes');
+  c.meet=hm('f-meet','Meeting time');
+  c.deadline=hm('f-deadline','Murder deadline');
+  c.playUrl=v('f-play');
+  c.lodgeUrl=v('f-lodge');
+  if(!/^\d{0,8}$/.test(v('f-pin')))throw new Error('The PIN is digits only, or leave it empty.');
+  c.pin=v('f-pin');
+  if(!S.started){
+    c.count=int('f-count',6,150,'Players');
+    c.traitors=int('f-traitors',1,Math.floor(c.count/3),'Traitors');
+    c.days=int('f-days',1,14,'Days');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v('f-first')))throw new Error('First day must be a date.');
+    c.first=v('f-first');
+    c.perDay=int('f-perday',1,2,'Banishments per day');
+    c.mx=int('f-mx',1,2,'Murders per night');
+    S.setupOff=S.setupOff.filter(n=>n<=c.count).slice(0,c.traitors);
+    S.setupPis=v('f-pis')?int('f-pis',1,c.count,'Detective number'):0;
+  }
+  S.cfg=c;
+  U.notice='Settings saved.';
+}
+function setupCard(){return`<div class="card"><h2>Traitor numbers</h2><p class="mute">Tap the numbers of the Traitors (${S.setupOff.length} of ${S.cfg.traitors} chosen). Leave them unchosen to pick at random when you start.</p><div class="grid">${range(S.cfg.count).map(n=>numBtn(n,S.setupOff.includes(n),`act(()=>toggleOff(${n}))`)).join('')}</div><label for="f-pis">Detective number (optional, must be Faithful)</label><input id="f-pis" inputmode="numeric" value="${S.setupPis||''}"><div class="row"><button class="btn pri" onclick="act(setupAndStart)">Start the game</button></div></div>`;}
+function viewSettings(){
+  const c=S.cfg,dis=S.started?' disabled':'';
+  const opt=(id,vals,cur)=>`<select id="${id}"${dis}>${vals.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;
+  let h=`<div class="card"><h2>Game settings</h2>${S.started?'<p class="mute">The game is running, so the numbers of players, Traitors, days and rules are fixed. You can still change the times, the page addresses and the PIN.</p>':''}<div class="fgrid">
+  <div><label for="f-count">Players (numbered 1 to N)</label><input id="f-count" inputmode="numeric" value="${c.count}"${dis}></div>
+  <div><label for="f-traitors">Traitors</label><input id="f-traitors" inputmode="numeric" value="${c.traitors}"${dis}></div>
+  <div><label for="f-days">Days</label><input id="f-days" inputmode="numeric" value="${c.days}"${dis}></div>
+  <div><label for="f-first">First day</label><input id="f-first" type="date" value="${c.first}"${dis}></div>
+  <div><label for="f-perday">Banishments per day</label>${opt('f-perday',[1,2],c.perDay)}</div>
+  <div><label for="f-mx">Murders per night</label>${opt('f-mx',[1,2],c.mx)}</div>
+  <div><label for="f-minutes">Round Table minutes</label><input id="f-minutes" inputmode="numeric" value="${c.minutes}"></div>
+  <div><label for="f-meet">Meeting time</label><input id="f-meet" value="${esc(c.meet)}"></div>
+  <div><label for="f-deadline">Murder deadline</label><input id="f-deadline" value="${esc(c.deadline)}"></div>
+  <div><label for="f-play">Board page address</label><input id="f-play" value="${esc(c.playUrl)}" placeholder="https://.../play.html"></div>
+  <div><label for="f-lodge">Traitors’ Room address</label><input id="f-lodge" value="${esc(c.lodgeUrl)}" placeholder="https://.../traitors.html"></div>
+  <div><label for="f-pin">Host PIN (optional)</label><input id="f-pin" inputmode="numeric" value="${esc(c.pin)}"></div>
+  </div><div class="row"><button class="btn pri" onclick="act(saveSettings)">Save settings</button></div></div>`;
+  if(!S.started)h+=setupCard();
+  return h+saveCard()+lockCard();
+}
+function saveCard(){return`<div class="card"><h2>Save code</h2><p class="mute">The save code holds every number's side. Keep it private, and copy it at the end of each evening.</p><div class="row"><button class="btn" onclick="copySave()">Copy save code</button></div><label for="restore">Restore from a save code (starts with LAS1)</label><textarea id="restore" rows="2"></textarea><div class="row"><button class="btn" onclick="act(restoreSave)">Restore</button></div></div>`;}
+function copySave(){copyText(packCode('LAS1',{v:1,s:S}),'Save code copied. Keep it private.');}
+function restoreSave(){
+  const body=codeFrom($('restore').value,'LAS1');
+  if(!body)throw new Error('That is not a save code. It starts with LAS1.');
+  const s=decodeCode(body).s;
+  if(!s||!Array.isArray(s.players)||!s.cfg)throw new Error('That save code is damaged.');
+  S={...fresh(null),...s};S.cfg={...DEF,...s.cfg};
+  U.notice='Game restored from the save code.';
+}
+function lockCard(){return`<div class="card"><h2>Lock and erase</h2><p class="mute">The PIN stops players reading the host tabs by accident. It is not real security.</p><div class="row"><button class="btn" onclick="lockHost()">Lock now</button><button class="btn bad" onclick="askErase()">${U.armed==='erase'?'Tap again to erase this game':'Erase this game'}</button></div></div>`;}
+function lockHost(){U.unlocked=false;U.box='';render();}
+function askErase(){if(U.armed!=='erase'){U.armed='erase';U.notice='Tap again to erase the game. Undo can bring it back.';render();return;}U.armed='';act(eraseGame);}
+function eraseGame(){S=fresh(S);}
+function viewPin(){return`<div class="card"><h2>Host PIN</h2><p class="mute">The host tabs are locked. Enter the PIN to open them.</p><label for="pinbox">PIN</label><input id="pinbox" inputmode="numeric" type="password"><div class="row"><button class="btn pri" onclick="unlock()">Open</button></div></div>`;}
+function unlock(){if(String($('pinbox').value).trim()===String(S.cfg.pin)){U.unlocked=true;U.error='';}else{U.error='That PIN is not right.';}render();}
+/* ---------- render and start ---------- */
+function render(){
+  const host=HOSTVIEW[U.tab],gate=host&&S.cfg.pin&&!U.unlocked;
+  const pills=S.started?`<span class="pill">Day ${S.day} of ${S.cfg.days} · ${esc(dayLabel(S.day))}</span><span class="pill">${esc(PH[S.phase]||'')}</span>`:'<span class="pill">No game yet</span>';
+  const counts=(host&&S.started&&!gate)?`<span class="pill">Traitors left ${living('off').length}</span><span class="pill">Faithful left ${living('on').length}</span>`:'';
+  $('top').innerHTML=`<div><b>Les Arcs Traitors</b> <span class="mute">host</span></div><div class="pills">${pills}${counts}</div><button class="btn sm" onclick="doUndo()">Undo</button>`;
+  let m='';
+  if(U.error)m+=`<p class="err">${esc(U.error)}</p>`;
+  else if(U.notice)m+=`<p class="ok">${esc(U.notice)}</p>`;
+  if(U.box)m+=`<textarea class="copy" readonly onfocus="this.select()">${esc(U.box)}</textarea>`;
+  $('msg').innerHTML=m;
+  const V={tonight:viewTonight,board:viewBoard,reveal:viewReveal,traitors:viewTraitors,guide:viewGuide,settings:viewSettings};
+  $('app').innerHTML=gate?viewPin():V[U.tab]();
+  $('nav').innerHTML=TABS.map(([k,l])=>`<button class="tab${U.tab===k?' on':''}" onclick="setTab('${k}')">${l}</button>`).join('');
+}
+load();
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
