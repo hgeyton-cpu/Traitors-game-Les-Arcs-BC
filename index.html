@@ -66,7 +66,7 @@ const HOSTVIEW={tonight:1,reveal:1,traitors:1,settings:1};
 const PH={setup:'Not started',talk:'Talking',ballot:'Ballot',tally:'Counting',tie:'Re-vote',banish:'Result',news:'News from last night',night:'Night',over:'Game over'};
 const ROUND=['talk','ballot','tally','tie','banish'];
 const WIN={'traitors-out':'The Faithful win. Every Traitor has been banished.','no-faithful':'The Traitors win. No Faithful are left in the game.','final-day':'The Traitors win. Some of them were still in the game after the final Round Table.'};
-function fresh(keep){return{cfg:keep&&keep.cfg?keep.cfg:{...DEF},started:false,gid:'',setupOff:[],setupPis:0,players:[],day:1,round:1,phase:'setup',endAt:0,votes:[],tied:[],target:0,picks:[],sent:{},briefed:0,pisteurUsed:false,pisteurNote:'',msg:'',winner:'',log:[]};}
+function fresh(keep){return{cfg:keep&&keep.cfg?keep.cfg:{...DEF},started:false,gid:'',setupOff:[],setupPis:0,players:[],day:1,round:1,phase:'setup',endAt:0,votes:[],tied:[],target:0,picks:[],sent:{},roles:{},briefed:0,pisteurUsed:false,pisteurNote:'',msg:'',winner:'',log:[]};}
 let S=fresh(null);
 const undo=[];
 const U={tab:'tonight',unlocked:false,error:'',notice:'',armed:'',box:''};
@@ -273,7 +273,7 @@ function viewBoard(){
 function viewReveal(){
   if(!S.started)return`<div class="card"><p>Start the game first, in Settings.</p></div>`;
   const seen=S.players.filter(p=>p.seen).length;
-  return`<div class="card"><h2>Reveal</h2><p class="mute">Each player comes to this phone, presses and holds their number for a moment, and sees their side. Let go to hide it.</p><p>Seen so far: <b>${seen}</b> of ${S.players.length}</p><div class="grid">${S.players.map(p=>`<button class="num${p.seen?' on':''}" onpointerdown="holdStart(${p.num})" onpointerup="holdEnd()" onpointercancel="holdEnd()" onpointerleave="holdEnd()">${p.num}</button>`).join('')}</div></div>`;
+  return`<div class="card"><h2>Reveal</h2><p class="mute">Each player comes to this phone, presses and holds their number for a moment, and sees their side. Let go to hide it.</p><p>Seen so far: <b>${seen}</b> of ${S.players.length}</p><div class="grid">${S.players.map(p=>`<button class="num${p.seen?' on':''}" onpointerdown="holdStart(${p.num})" onpointerup="holdEnd()" onpointercancel="holdEnd()" onpointerleave="holdEnd()">${p.num}</button>`).join('')}</div></div>${roleLinkCard()}`;
 }
 function holdStart(n){holdEnd();holdT=setTimeout(()=>{holdT=0;const p=P(n);if(!p)return;p.seen=true;save();const r=$('rv');r.innerHTML=roleHtml(p);r.className='reveal show';},150);}
 function holdEnd(){if(holdT){clearTimeout(holdT);holdT=0;}const r=$('rv');if(r.className.indexOf('show')>=0){r.className='reveal';r.innerHTML='';render();}}
@@ -282,6 +282,13 @@ function roleHtml(p){const off=p.role==='off';return`<div>Number ${p.num}</div><
 function trCode(n){return packCode('TR1',{v:1,gid:S.gid,me:n,fellows:offNums().filter(x=>x!==n)});}
 function copyLink(n){const base=baseOf(S.cfg.lodgeUrl);copyText((base?base+'#':'')+trCode(n),`Link for number ${n} copied. Send it privately.`);}
 function markSent(n){S.sent[n]=!S.sent[n];}
+/* One-view role links for players who missed the Reveal. The link holds the role, so send it privately. */
+function roleNumber(){return parseNum($('roleno')?$('roleno').value:'');}
+function roleLink(n){const p=P(n),base=baseOf(S.cfg.playUrl).replace(/[^\/]*$/,'role.html');const code=packCode('RL1',{v:1,gid:S.gid,id:S.roles[n],me:n,traitor:p.role==='off',fellows:p.role==='off'?offNums().filter(x=>x!==n):[],det:!!p.pisteur});return base?base+'#'+code:code;}
+function copyRoleFor(n){act(()=>{if(!S.roles[n])S.roles[n]=newId();});if(U.error)return;copyText(roleLink(n),`Role link for number ${n} copied. Send it privately. It opens once.`);}
+function copyRole(){if(!S.started){U.error='Start the game first, in Settings.';U.notice='';render();return;}const n=roleNumber();if(isNaN(n)||!P(n)){U.error='Type a player number, like 17.';U.notice='';render();return;}copyRoleFor(n);}
+function newRoleLink(){if(!S.started){U.error='Start the game first, in Settings.';U.notice='';render();return;}const n=roleNumber();if(isNaN(n)||!P(n)){U.error='Type a player number, like 17.';U.notice='';render();return;}act(()=>{delete S.roles[n];});if(U.error)return;copyRoleFor(n);}
+function roleLinkCard(){return`<div class="card"><h2>Missed the Reveal?</h2><p class="mute">Each link opens once on that person's phone. Send it privately, never in the group. The link holds their role.</p><label for="roleno">Player number</label><input id="roleno" inputmode="numeric" placeholder="e.g. 17"><div class="row"><button class="btn pri" onclick="copyRole()">Copy role link</button><button class="btn" onclick="newRoleLink()">New link for this number</button></div><p class="mute">Links made so far: ${Object.keys(S.roles).length}</p></div>`;}
 function briefCode(msg){return packCode('BR1',{v:1,gid:S.gid,n:S.day,d:dayLabel(S.day),dl:S.cfg.deadline,mx:nightNeed(),msg:String(msg||'').trim().slice(0,300),p:living('on').map(p=>p.num),t:living('off').map(p=>p.num)});}
 function copyBrief(){
   if(S.phase!=='night'){U.error='Briefings go out at night.';render();return;}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your role</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e18;--panel:#121a2b;--gold:#d7b25c;--gold2:#f4e2a6;--ink:#f1ece0;--mute:#aaa48f;--line:#2a3550;--warn:#f08a7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+.kicker{font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 .4em}
+h1{font-size:2rem;margin:.1em 0 .3em;color:var(--gold2);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:18px;margin:16px 0}
+.big{font-size:2.4rem;font-weight:700;color:var(--gold2);margin:.2em 0}
+.say{margin:.6em 0}
+.mute{color:var(--mute);font-size:15px}
+.warn{color:var(--warn);font:600 15px system-ui,sans-serif}
+.btn{width:100%;min-height:52px;padding:12px 18px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 16px system-ui,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* Personal role page. The role shows once on each phone; after that this phone only says it has been seen. */
+const $=id=>document.getElementById(id);
+const KEY='les-arcs-role-seen-';
+let SHOW=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function b64ToUtf8(s){let t=String(s).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+function readCode(){
+  let h='';try{h=decodeURIComponent(location.hash||'');}catch(e){h=location.hash||'';}
+  const m=/RL1:([A-Za-z0-9_\-]+)/.exec(h);
+  if(!m)return{err:'This page needs your personal link. Ask the organiser to send it again.'};
+  let d=null;try{d=JSON.parse(b64ToUtf8(m[1]));}catch(e){d=null;}
+  if(!d||d.v!==1||typeof d.me!=='number'||!d.gid||!d.id)return{err:'That link is damaged. Ask the organiser to send it again.'};
+  return{d:d};
+}
+function seenKey(d){return KEY+d.gid+'-'+d.id;}
+function isSeen(d){try{return localStorage.getItem(seenKey(d))!==null;}catch(e){return false;}}
+function markSeen(d){try{localStorage.setItem(seenKey(d),new Date().toISOString());}catch(e){}}
+function roleHtml(d){
+  const t=!!d.traitor,fellows=(d.fellows||[]).join(', ');
+  return `<div class="mute">Number ${esc(d.me)}</div><div class="big">${t?'Traitor':'Faithful'}</div>`
+    +`<p class="say">${t?'You are a Traitor. Keep it secret.':'You are a Faithful. Keep it secret.'}</p>`
+    +(t?`<p class="say">Other Traitors: ${esc(fellows)||'none'}</p>`:'')
+    +(d.det?'<p class="say">You are also the Detective. The organiser will tell you about your one check.</p>':'')
+    +'<p class="mute">This page only shows your role once on this phone.</p>';
+}
+function showRole(){
+  const r=readCode();
+  if(r.err||isSeen(r.d)){render();return;}
+  markSeen(r.d);SHOW=true;render();
+}
+function render(){
+  const r=readCode();
+  let h='<p class="kicker">Brighton College ski trip · Les Arcs</p><h1>Your role</h1>';
+  if(r.err){
+    h+=`<section class="panel"><p class="warn">${esc(r.err)}</p></section>`;
+  }else if(isSeen(r.d)&&!SHOW){
+    h+='<section class="panel"><p class="say">You have already seen your role on this phone.</p><p class="mute">Keep it secret. If you lost your link, ask the organiser for a new one.</p></section>';
+  }else if(!SHOW){
+    h+='<section class="panel"><p class="say">Only you should see this. Your role shows once on this phone.</p><button class="btn" onclick="showRole()">Show my role</button></section>';
+  }else{
+    h+=`<section class="panel">${roleHtml(r.d)}</section>`;
+  }
+  $('app').innerHTML=h;
+}
+window.addEventListener('hashchange',()=>{SHOW=false;render();});
+render();
+</script>
+</body>
+</html>
