@@ -60,7 +60,7 @@ label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
 /* Les Arcs Traitors host console. Players are numbers only. Data stays in this browser; codes carry it to other devices. */
 const $=id=>document.getElementById(id);
 const STORE='les-arcs-host-v3';
-const DEF={count:52,traitors:5,days:7,first:'2026-12-12',perDay:2,mx:1,minutes:15,meet:'20:30',deadline:'23:00',playUrl:'',lodgeUrl:'',pin:''};
+const DEF={count:52,traitors:5,days:7,first:'2026-12-12',perDay:2,mx:1,minutes:15,meet:'20:30',deadline:'23:00',playUrl:'https://hgeyton-cpu.github.io/Traitors-game-Les-Arcs-BC/play.html',lodgeUrl:'https://hgeyton-cpu.github.io/Traitors-Personal-Murder-Page-/traitors.html',pin:''};
 const TABS=[['tonight','Tonight'],['board','Board'],['reveal','Reveal'],['traitors','Traitors'],['guide','Guide'],['settings','Settings']];
 const HOSTVIEW={tonight:1,reveal:1,traitors:1,settings:1};
 const PH={setup:'Not started',talk:'Talking',ballot:'Ballot',tally:'Counting',tie:'Re-vote',banish:'Result',news:'News from last night',night:'Night',over:'Game over'};
@@ -88,7 +88,7 @@ function codeFrom(text,pre){const m=new RegExp(pre+':([A-Za-z0-9_\\-]+)').exec(S
 function decodeCode(body){let d=null;try{d=JSON.parse(b64ToUtf8(body));}catch(e){d=null;}if(!d||d.v!==1)throw new Error('That code is damaged. Ask for it to be sent again.');return d;}
 function baseOf(u){return String(u||'').split('#')[0].trim();}
 function save(){try{localStorage.setItem(STORE,JSON.stringify({v:3,s:S,tab:U.tab}));}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d&&d.s&&d.s.cfg){S={...fresh(null),...d.s};S.cfg={...DEF,...d.s.cfg};if(TABS.some(t=>t[0]===d.tab))U.tab=d.tab;}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d&&d.s&&d.s.cfg){S={...fresh(null),...d.s};S.cfg={...DEF,...d.s.cfg};if(!S.cfg.playUrl)S.cfg.playUrl=DEF.playUrl;if(!S.cfg.lodgeUrl)S.cfg.lodgeUrl=DEF.lodgeUrl;if(TABS.some(t=>t[0]===d.tab))U.tab=d.tab;}}catch(e){}}
 function act(fn){const snap=JSON.stringify(S);U.notice='';U.box='';try{fn();undo.push(snap);if(undo.length>40)undo.shift();U.error='';}catch(e){S=JSON.parse(snap);U.error=(e&&e.message)||'That did not work. Try again.';}save();render();}
 function doUndo(){if(!undo.length){U.error='Nothing to undo.';U.notice='';}else{S=JSON.parse(undo.pop());U.error='';U.notice='Undone.';}save();render();}
 function setTab(k){U.tab=k;U.error='';U.notice='';U.box='';U.armed='';save();render();}
@@ -391,7 +391,7 @@ function restoreSave(){
   if(!body)throw new Error('That is not a save code. It starts with LAS1.');
   const s=decodeCode(body).s;
   if(!s||!Array.isArray(s.players)||!s.cfg)throw new Error('That save code is damaged.');
-  S={...fresh(null),...s};S.cfg={...DEF,...s.cfg};
+  S={...fresh(null),...s};S.cfg={...DEF,...s.cfg};if(!S.cfg.playUrl)S.cfg.playUrl=DEF.playUrl;if(!S.cfg.lodgeUrl)S.cfg.lodgeUrl=DEF.lodgeUrl;
   U.notice='Game restored from the save code.';
 }
 function lockCard(){return`<div class="card"><h2>Lock and erase</h2><p class="mute">The PIN stops players reading the host tabs by accident. It is not real security.</p><div class="row"><button class="btn" onclick="lockHost()">Lock now</button><button class="btn bad" onclick="askErase()">${U.armed==='erase'?'Tap again to erase this game':'Erase this game'}</button></div></div>`;}
