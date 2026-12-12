@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Traitors · the board</title>
-<meta name="claude:search" content="Board page for a Les Arcs ski trip social deduction game. It shows the day, the Round Table countdown, the organiser's message, who is banished or murdered, and a check for each player number. Paste the board code from the organiser to update it.">
+<title>Traitors · Les Arcs</title>
+<meta name="claude:search" content="Pupils' page for a Les Arcs ski trip social deduction game. It has the board, the Ski Race and a 3D hotel. Paste the board code from the organiser to update the board.">
 <style>
-:root{color-scheme:dark;--bg:#0a0e18;--panel:#121a2b;--gold:#d7b25c;--gold2:#f4e2a6;--ink:#f1ece0;--mute:#aaa48f;--line:#2a3550;--red:#c75b4a}
+:root{color-scheme:dark;--bg:#0a0e18;--panel:#121a2b;--gold:#d7b25c;--gold2:#f4e2a6;--ink:#f1ece0;--mute:#aaa48f;--line:#2a3550;--red:#c75b4a;--warn:#f08a7a}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(1000px 520px at 50% -12%,#1d2a4a 0%,transparent 70%),var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:680px;margin:0 auto;padding:0 14px 48px}
 .hero{text-align:center;padding:26px 8px 4px}
 .peaks{width:min(320px,80vw);height:auto;fill:#24345a;stroke:var(--gold);stroke-width:1.4}
 .peaks .snow{fill:var(--gold2);stroke:none}
 .kicker{font:600 12px/1.3 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:.5em 0 .2em}
-h1{font-size:2.8rem;margin:.1em 0 0;color:var(--gold2);letter-spacing:.02em;font-weight:700}
+h1{font-size:2.4rem;margin:.1em 0 0;color:var(--gold2);letter-spacing:.02em;font-weight:700}
 h2{font-size:1.45rem;margin:.1em 0 .4em;color:var(--gold2);font-weight:700}
 .sub{color:var(--mute);margin:.3em 0;font-size:15px}
 .panel{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:16px 16px 14px;margin:14px 0}
@@ -27,20 +28,144 @@ label{display:block;color:var(--mute);font:14px system-ui,sans-serif;margin:10px
 input,textarea{width:100%;font:inherit;color:var(--ink);background:#0d1424;border:1px solid var(--line);border-radius:6px;padding:10px;min-height:46px}
 textarea{min-height:0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.btn{min-height:46px;padding:10px 16px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 15px system-ui,sans-serif;cursor:pointer}
-.btn.sm{min-height:36px;font-size:13px;padding:6px 12px;border-color:var(--line);color:var(--mute)}
-.warn{color:#f08a7a;font:600 15px system-ui,sans-serif}
+.btn{min-height:46px;padding:10px 16px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 15px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.btn.pri{background:var(--gold);color:#1b1708}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{min-height:38px;font-size:14px;padding:6px 12px;border-color:var(--line);color:var(--mute)}
+.btn.on{background:var(--gold);color:#1b1708;border-color:var(--gold)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+.warn{color:var(--warn);font:600 15px system-ui,sans-serif;min-height:1.2em;margin:8px 0}
+.note{color:var(--gold2);font:600 15px system-ui,sans-serif;min-height:1.2em;margin:8px 0}
 #meout{min-height:1.5em;color:var(--gold2)}
+.scene{text-align:center}
+.scene svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto;border-radius:8px}
+.scene-text{margin:12px 0 0;font-size:17px;line-height:1.4;animation:fadein .8s ease 2.8s both}
+.lamp,.glow{animation:lightsout 2.4s linear 0s both}
+.fig{transform-box:view-box;transform-origin:160px 150px;animation:fall 1.2s ease-in 1.6s both}
+.scn{position:fixed;inset:0;background:rgba(6,8,14,.96);display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}
+.scn-in{width:100%;max-width:420px;text-align:center}
+.bal{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:17px;margin:4px 0 8px}
+.bal b{color:var(--gold2)}
+#rgame{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);touch-action:none}
+.look{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#ravatar{width:120px;height:120px;border-radius:8px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;background:#0d1424}
+.item.worn{border-color:var(--gold)}
+.item.prem .tag{color:var(--gold)}
+.tag{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.item .btn{width:100%;margin-top:8px}
+#stage{position:relative;width:100%;height:min(62vh,520px);min-height:340px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#0b1322;touch-action:none;user-select:none}
+#stage canvas{display:block;width:100%;height:100%}
+#cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,14,24,.8);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:16px}
+#stagemsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background:#0b1322}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:10px auto 0}
+.pad .btn{width:100%}
+.pad .blank{visibility:hidden}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes fall{to{transform:rotate(-90deg)}}
+@keyframes lightsout{0%,40%{opacity:1}45%{opacity:.2}50%{opacity:1}55%{opacity:.2}60%,100%{opacity:.05}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Ski Race: the character maker and the run controls */
+.mk{padding:14px 12px}
+.mk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mk-top .sub{margin:0;font-size:15px}
+.mk-top b{color:#f6c453;font-size:18px;display:inline-block;transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+.mk-stage{border-radius:18px;overflow:hidden;background:#e8f6ff;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+#mkcanvas{display:block;width:100%;height:auto;touch-action:none}
+.mk-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mk-tabs::-webkit-scrollbar{display:none}
+.mk-tab{flex:0 0 auto;scroll-snap-align:start;border:1px solid #3a3450;background:#1b1830;color:#cfc6e8;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .18s}
+.mk-tab:active{transform:scale(.94)}
+.mk-tab.on{background:#f6c453;color:#1b1830;border-color:#f6c453;box-shadow:0 6px 16px rgba(246,196,83,.35)}
+.mk-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:8px}
+.mk-opt{position:relative;border:1px solid #2e2a44;background:#161429;border-radius:16px;padding:10px 6px 8px;text-align:center;font:inherit;color:#e9e4f7;cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s,border-color .3s,background .3s}
+.mk-opt:active{transform:scale(.93)}
+.mk-opt.on{border-color:#f6c453;background:#221c3f;box-shadow:0 0 0 2px rgba(246,196,83,.35),0 12px 24px rgba(0,0,0,.35);transform:translateY(-2px)}
+.mk-opt canvas{display:block;margin:0 auto 6px;width:56px;height:56px}
+.mk-opt small{display:block;font-size:13px}
+.mk-opt .tag{display:inline-block;margin-top:4px;font-size:11px;background:#2d2750;border-radius:999px;padding:2px 8px;color:#f6c453}
+.mk-opt.lock .tag{color:#b9b0d6}
+.mk-msg{min-height:24px;margin:10px 0 0;text-align:center;color:#e9dcc0;line-height:1.4}
+.mk-foot{justify-content:center;margin-top:8px}
+.btn.big{padding:14px 26px;font-size:17px;border-radius:999px}
+.rc-ctl{display:flex;gap:12px;margin:12px 0 6px}
+.rc-btn{flex:1;min-height:64px;border:0;border-radius:20px;font:inherit;font-size:18px;font-weight:700;color:#1b1830;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform .08s,filter .2s}
+.rc-btn:active,.rc-btn.down{transform:translateY(3px) scale(.98);filter:brightness(.92)}
+.rc-btn.jump{background:linear-gradient(#ffe38a,#f6c453)}
+.rc-btn.duck{background:linear-gradient(#cfeeff,#7cc4f2)}
+#rgame{display:block;width:100%;height:auto;border-radius:14px;touch-action:none;background:#eef8ff}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin:14px 0}
+.vbtn{min-height:64px;border-radius:16px;border:1px solid #3a3450;background:#1b1830;color:#f6f0e6;font:inherit;font-size:20px;font-weight:700;cursor:pointer;transition:transform .15s,background .2s}
+.vbtn:active{transform:scale(.94);background:#2d2750}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main>
+<header class="hero">
+<svg class="peaks" viewBox="0 0 320 90" aria-hidden="true"><path d="M0 90 L70 30 L110 60 L160 8 L220 58 L260 34 L320 90 Z"/><path class="snow" d="M160 8 L146 30 L160 24 L174 30 Z"/></svg>
+<p class="kicker">Brighton College ski trip · Les Arcs</p>
+<h1 id="ttl">Traitors</h1>
+<p class="sub" id="sub">The board</p>
+</header>
+<nav id="nav" class="nav" aria-label="Screens" hidden>
+<button class="btn sm" id="nav-board" onclick="goScreen('board')">Board</button>
+<button class="btn sm" id="nav-race" onclick="goScreen('race')">Ski Race</button>
+<button class="btn sm" id="nav-vote" onclick="goScreen('vote')">Vote</button>
+<button class="btn sm" id="nav-hotel" onclick="goScreen('hotel')">Go to the Hotel in 3D</button>
+</nav>
+<section id="gate" class="panel" hidden>
+<h2>Pupils’ code</h2>
+<p class="sub">Enter the pupils’ code from the organiser to open the site.</p>
+<label for="pupilpin">Code</label>
+<input id="pupilpin" inputmode="numeric" autocomplete="off">
+<div class="row"><button class="btn pri" onclick="pupilUnlock()">Open</button></div>
+<p id="gerr" class="warn"></p>
+</section>
+<section id="scr-board" hidden><div id="app"></div></section>
+<section id="scr-vote" hidden><div id="vote-box"></div></section>
+<section id="scr-race" hidden>
+<section id="rmake" class="panel mk" hidden>
+<div class="mk-top"><p class="sub">DollarPounds <b id="mkdp">0</b></p><button class="btn sm" onclick="mkSurprise()">Surprise me</button></div>
+<div class="mk-stage"><canvas id="mkcanvas" width="420" height="300"></canvas></div>
+<div class="mk-tabs" id="mktabs"></div>
+<div class="mk-opts" id="mkopts"></div>
+<p class="mk-msg" id="mkmsg" aria-live="polite"></p>
+<div class="row mk-foot"><button class="btn big" id="mkdone" onclick="mkDone()">Done, let's ski</button></div>
+</section>
+<section id="rplay" class="panel" hidden>
+<div class="row"><p class="sub">DollarPounds <b id="rdp">0</b></p><p class="sub">Best <b id="rbest">0</b> m</p></div>
+<canvas id="rgame" width="640" height="260"></canvas>
+<div class="rc-ctl"><button class="rc-btn jump" id="rjump">Jump</button><button class="rc-btn duck" id="rduck">Duck</button></div>
+<p class="sub">Jump the bumps and stumps. Duck under the branches. Keyboard: Space or Up to jump, Down to duck.</p>
+<div class="row"><button class="btn big" id="rgo" onclick="raceStart()">Start run</button><button class="btn sm" onclick="mkOpen()">Change look</button></div>
+<p class="sub" id="rlast"></p>
+</section>
+</section>
+<section id="scr-hotel" hidden>
+<section class="panel">
+<div id="stage"><div id="stagemsg" hidden></div><div id="cap">Drag to look around. Walk with the buttons below, or the arrow keys. Q and E hover up and down.</div></div>
+<div class="row">
+<button class="btn sm" onclick="hotelFlyTo('front')">Front</button>
+<button class="btn sm" onclick="hotelFlyTo('slope')">Down the slope</button>
+<button class="btn sm" onclick="hotelFlyTo('terrace')">Terrace</button>
+<button class="btn sm" onclick="hotelFlyTo('lift')">Chairlift</button>
+<button id="replay" class="btn sm" onclick="hotelReplay()" hidden>Replay the scene</button>
+</div>
+<div class="pad">
+<span class="blank"></span><button class="btn" data-hold="f">Forward</button><button class="btn" data-hold="u">Hover up</button>
+<button class="btn" data-hold="l">Left</button><span class="blank"></span><button class="btn" data-hold="r">Right</button>
+<span class="blank"></span><button class="btn" data-hold="b">Back</button><button class="btn" data-hold="d">Hover down</button>
+</div>
+<p class="sub" style="text-align:center">Hold a button to move. Keys: W, A, S and D walk, and Q and E hover up and down.</p>
+</section>
+</section>
+</main>
 <script>
-/* Board page. Reads the LA1 board code from the organiser. Shows public information only. */
+/* Board. Reads the LA1 board code from the organiser. Shows public information only. */
 const $=id=>document.getElementById(id);
 const KEY='les-arcs-play-board-v3';
-let B=null,E='';
+let B=null,E='',GERR='',SCENES=[];
 const TXT={a:'Still in the game, as far as the board shows.',bf:'Banished. You were a Traitor.',bo:'Banished. You were Faithful.',mu:'Murdered in the night.',of:'Still in the game at the end. You were a Traitor.'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function b64ToUtf8(s){let t=String(s).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
@@ -54,8 +179,15 @@ function decodeBoard(text){
   if(!d||d.v!==1||!Array.isArray(d.ps))throw new Error('That board is damaged. Ask the organiser to send it again.');
   return d;
 }
-function setBoard(text){const d=decodeBoard(text);B=d;E='';try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
-function fromHash(){let h='';try{h=decodeURIComponent(location.hash||'');}catch(e){h=location.hash||'';}if(h.indexOf('LA1:')>=0){try{setBoard(h);}catch(e){E=e.message;}}}
+function setBoard(text){
+  const d=decodeBoard(text);
+  const prev=(B&&B.gid===d.gid&&Array.isArray(B.ps)&&B.ps.length===d.ps.length)?B.ps.slice():null;
+  B=d;E='';
+  if(prev)d.ps.forEach((s,i)=>{if(s==='mu'&&prev[i]!=='mu')SCENES.push(i+1);});
+  try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
+}
+function hashText(){let h='';try{h=decodeURIComponent(location.hash||'');}catch(e){h=location.hash||'';}return h.replace(/^#/,'');}
+function fromHash(){const h=hashText();if(h.indexOf('LA1:')>=0){try{setBoard(h);}catch(e){E=e.message;}}}
 function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function tick(){const el=$('cd');if(!el||!B||!B.end)return;const left=B.end-Date.now();el.textContent=left>0?`${fmt(left)} left in the Round Table`:'Time is up. Ballot next.';}
 function checkMe(){
@@ -64,20 +196,24 @@ function checkMe(){
   if(out)out.textContent=`Number ${n}: ${TXT[B.ps[n-1]]||'not known yet.'}`;
 }
 function pasteBox(){return`<label for="paste">Paste a board code (starts with LA1)</label><textarea id="paste" rows="2"></textarea><div class="row"><button class="btn" onclick="pasteBoard()">Show the board</button></div>`;}
-function pasteBoard(){try{setBoard($('paste').value);}catch(e){E=e.message;}render();}
-function forget(){B=null;E='';try{localStorage.removeItem(KEY);}catch(e){}render();}
-function hero(){return`<header class="hero"><svg class="peaks" viewBox="0 0 320 90" aria-hidden="true"><path d="M0 90 L70 30 L110 60 L160 8 L220 58 L260 34 L320 90 Z"/><path class="snow" d="M160 8 L146 30 L160 24 L174 30 Z"/></svg><p class="kicker">Brighton College ski trip · Les Arcs</p><h1>Traitors</h1><p class="sub">The board</p></header>`;}
+function pasteBoard(){try{setBoard($('paste').value);}catch(e){E=e.message;}route();}
+function forget(){B=null;E='';try{localStorage.removeItem(KEY);}catch(e){}route();}
+function linksPanel(){return `<section class="panel"><h2>Things to do</h2><div class="row"><button class="btn" onclick="goScreen('race')">Ski Race</button><button class="btn" onclick="goScreen('hotel')">Go to the Hotel in 3D</button></div></section>`;}
+function hotelPanel(h){
+  const cards=(h.c||[]).filter(Array.isArray);
+  return `<section class="panel"><p class="kicker">About the hotel · ${esc(h.n||'')}</p>${cards.map(c=>`<p><b>${esc(c[0])}</b></p><p class="msg" style="white-space:pre-line">${esc(c[1])}</p>`).join('')}</section>`;
+}
 function render(){
   const app=$('app');
   const err=E?`<p class="warn">${esc(E)}</p>`:'';
-  if(!B){app.innerHTML=hero()+err+`<section class="panel"><h2>No board yet</h2><p class="sub">Open the link the organiser posted, or paste the board code here.</p>${pasteBox()}</section>`;return;}
+  if(!B){app.innerHTML=err+linksPanel()+`<section class="panel"><h2>No board yet</h2><p class="sub">Open the link the organiser posted, or paste the board code here.</p>${pasteBox()}</section>`;return;}
   const ps=B.ps,n=ps.length,pd=B.pd||2,mx=B.mx||1;
   const on=ps.filter(s=>s==='a'||s==='of').length;
   const list=c=>ps.map((s,i)=>s===c?i+1:0).filter(Boolean).join(', ')||'none';
   const sides=ps.map((s,i)=>s==='bf'?`${i+1} Traitor`:s==='bo'?`${i+1} Faithful`:'').filter(Boolean).join(', ')||'none';
-  app.innerHTML=hero()+err+`
+  app.innerHTML=err+`
   <section class="panel now">
-    <p class="kicker">${esc(B.dt||'')} · Day ${esc(B.day||1)} of ${esc(B.days||'?')}</p>
+    <p class="kicker">${esc(B.dt||'')} · Turn ${esc(B.day||1)}</p>
     <h2>${esc(B.ph||'')}</h2>
     ${B.ro?`<p class="sub">${esc(B.ro)}</p>`:''}
     ${B.end?'<p class="clock" id="cd"></p>':''}
@@ -86,22 +222,913 @@ function render(){
   ${B.msg?`<section class="panel"><p class="kicker">From the organiser</p><p class="msg">${esc(B.msg)}</p></section>`:''}
   ${B.win?`<section class="panel win"><h2>${esc(B.win)}</h2></section>`:''}
   <section class="panel"><h2>In the game</h2><p>${on} of ${n} as far as the board shows.</p><p class="sub">Banished: ${esc(sides)}</p><p class="sub">Murdered in the night: ${esc(list('mu'))}</p>${B.win?`<p class="sub">Traitors still in the game at the end: ${esc(list('of'))}</p>`:''}</section>
+  ${B.hotel?hotelPanel(B.hotel):''}
+  ${linksPanel()}
   <section class="panel"><h2>Am I still here?</h2><div class="row"><input id="me" inputmode="numeric" placeholder="Your number"><button class="btn" onclick="checkMe()">Check</button></div><p id="meout"></p></section>
   <section class="panel"><h2>How it works</h2><ul class="rules">
     <li>Each Round Table has ${pd} banishment${pd>1?'s':''}. Everyone still in the game votes for one number, and the most votes is banished. A tie means a re-vote between the tied numbers only.</li>
     <li>Each night the Traitors murder ${mx} Faithful. The news comes at the start of the next meeting.</li>
-    <li>The Faithful win when every Traitor is banished. The Traitors win if no Faithful are left, or if any Traitors are still in the game after the final Round Table.</li>
+    <li>The Faithful win when every Traitor is banished. The Traitors win if no Faithful are left. There is no set number of turns: the game carries on until one side wins, or the organiser ends it.</li>
   </ul></section>
   <section class="panel"><p class="sub">New boards come as a new link. Paste the code here, or open the new link.</p>${pasteBox()}<div class="row"><button class="btn sm" onclick="forget()">Forget this board</button></div></section>`;
+  if(SCENES.length)app.innerHTML+=sceneOverlay(SCENES[0]);
   tick();
 }
-(function init(){
+const LIVE_T0=Date.now();
+let LIVE=null;
+function liveTopic(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&/^[A-Za-z0-9_-]{12,64}$/.test(String(d.live||''))?d.live:'';}catch(e){return '';}}
+function startLive(){
+  if(LIVE||typeof EventSource!=='function'||!pupilOk())return;
+  const topic=liveTopic();
+  if(!topic)return;
+  LIVE=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  vCatchUp();
+  LIVE.onmessage=e=>{
+    let d=null;try{d=JSON.parse(e.data);}catch(x){return;}
+    if(!d||d.event!=='message'||typeof d.message!=='string')return;
+    if(typeof d.time==='number'&&d.time*1000<LIVE_T0-5000)return;
+    if(/^(VO1|VEND):/.test(d.message)){vApply(d.message);vSave();refreshNav();if(hashText()==='vote')renderVote();return;}
+    const m=/^GO:(board|race|hotel|vote)$/.exec(d.message);
+    if(!m)return;
+    goScreen(m[1]);
+  };
+}
+const PKEY='les-arcs-pupil-ok-v1',PUPIL='6767';
+function pupilOk(){try{return localStorage.getItem(PKEY)==='1';}catch(e){return false;}}
+function pupilUnlock(){
+  if(String($('pupilpin').value).trim()===PUPIL){try{localStorage.setItem(PKEY,'1');}catch(e){}GERR='';route();return;}
+  GERR='That code is not right. Ask the organiser.';route();
+}
+const METHODS=[
+  {room:'lounge',line:'The hot chocolate was not for them.'},
+  {room:'library',line:'A candle was left burning by the books.'},
+  {room:'stairs',line:'The stair rail came away in their hand.'},
+  {room:'ski room',line:'The door had locked from the outside.'},
+  {room:'lounge',line:'The clock in the lounge stopped at midnight.'},
+  {room:'bar',line:'A card game went wrong, and nobody saw it happen.'}
+];
+function sceneHtml(n){
+  const m=METHODS[(n*5+3)%METHODS.length];
+  return `<div class="scene"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#120c18"/><rect y="132" width="320" height="48" fill="#2b1f33"/><rect x="18" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><rect x="244" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><path class="glow" d="M120 40 L200 40 L240 132 L80 132 Z" fill="#ffd27a"/><circle class="lamp" cx="160" cy="26" r="9" fill="#ffd27a"/><g class="fig"><circle cx="160" cy="112" r="8" fill="#d9d3e6"/><rect x="150" y="119" width="20" height="26" rx="6" fill="#d9d3e6"/></g></svg><p class="scene-text">Number ${n} was found in the ${esc(m.room)}. ${esc(m.line)}</p></div>`;
+}
+function sceneOverlay(n){return `<div class="scn" role="dialog" aria-label="Scene"><div class="scn-in">${sceneHtml(n)}<div class="row" style="justify-content:center"><button class="btn" onclick="nextScene()">${SCENES.length>1?'Next':'Close'}</button></div></div></div>`;}
+function nextScene(){SCENES.shift();render();}
+const SCREENS=['board','race','vote','hotel'];
+const TITLES={board:['Traitors','The board'],vote:['Vote','Vote on your phone. Your choice is private.'],race:['Ski Race','Ride the hill. Jump the bumps, duck the branches.'],hotel:['Go to the Hotel in 3D','Drag to look around. Walk, hover and explore.']};
+function currentScreen(){
+  const h=hashText();
+  if(h==='race')return 'race';
+  if(h==='vote')return 'vote';
+  if(h==='hotel'||h.indexOf('EV1:')===0)return 'hotel';
+  return 'board';
+}
+function goScreen(name){
+  if(SCREENS.indexOf(name)<0)return;
+  const want=name==='board'?'':name;
+  if(hashText()!==want)location.hash=want;
+  route();
+}
+function route(){
+  const open=pupilOk();
+  const s=open?currentScreen():'';
+  $('gate').hidden=open;
+  $('gerr').textContent=GERR;
+  $('nav').hidden=!open;
+  SCREENS.forEach(n=>{
+    $('scr-'+n).hidden=(n!==s);
+    $('nav-'+n).className='btn sm'+(n===s?' on':'');
+  });
+  const t=TITLES[s||'board'];
+  $('ttl').textContent=t[0];
+  $('sub').textContent=t[1];
+  if(open){
+    startLive();
+    if(s==='board')render();
+  }
+  raceShown(s==='race');
+  hotelShow(s==='hotel');
+  if(s==='vote')renderVote();
+  refreshNav();
+}
+</script>
+<script>
+/* ---------- Ski Race: the character maker, then the run down the hill ---------- */
+const RACE_KEY='les-arcs-race-v1';
+const RW=640,RH=260,RGY=165,RSX=150,RINTRO_S=1.7;
+const RGRAV=1100,RJUMP_V=400,RCOYOTE=0.09,RBUFFER=0.14,RDRAG=0.35,RACC=300,RSPEED_MIN=120,RSPEED_MAX=300,RSTART_V=130;
+const RCATS=[['suit','Suit'],['trim','Trim'],['hat','Hat'],['goggles','Goggles'],['scarf','Scarf'],['skis','Skis']];
+const RITEMS={
+  'o-blue':{cat:'suit',label:'Blue',c:'#2f6fd6',price:0},
+  'o-red':{cat:'suit',label:'Red',c:'#d6453d',price:0},
+  'o-green':{cat:'suit',label:'Green',c:'#2f9e5b',price:0},
+  'o-pink':{cat:'suit',label:'Pink',c:'#e85ca8',price:90},
+  'o-black':{cat:'suit',label:'Black',c:'#2b2d33',price:160},
+  'o-gold':{cat:'suit',label:'Gold',c:'#d9a92c',price:220},
+  't-white':{cat:'trim',label:'White',c:'#f4f6fa',price:0},
+  't-yellow':{cat:'trim',label:'Yellow',c:'#ffd23f',price:0},
+  't-black':{cat:'trim',label:'Black',c:'#1d1f24',price:60},
+  't-pink':{cat:'trim',label:'Pink',c:'#ff8fc7',price:60},
+  'h-beanie':{cat:'hat',label:'Beanie',price:0},
+  'h-helmet':{cat:'hat',label:'Helmet',price:60},
+  'h-santa':{cat:'hat',label:'Santa',price:80},
+  'h-crown':{cat:'hat',label:'Crown',price:250},
+  'g-std':{cat:'goggles',label:'Classic',c:'#4fc3f7',price:0},
+  'g-neon':{cat:'goggles',label:'Neon',c:'#b6ff3b',price:110},
+  's-none':{cat:'scarf',label:'None',price:0},
+  's-red':{cat:'scarf',label:'Red',c:'#d6453d',price:40},
+  'k-std':{cat:'skis',label:'Classic',c:'#9aa4b2',price:0},
+  'k-neon':{cat:'skis',label:'Neon',c:'#ff5fd2',price:120}
+};
+const RDEFAULT_WORN={suit:'o-blue',trim:'t-white',hat:'h-beanie',goggles:'g-std',scarf:'s-none',skis:'k-std'};
+let RP=null,RC=null,MC=null;
+let RSHOWN=false,RMAKING=false,RRUNNING=false,RINTRO=null,RG=null,RLOOP=false,RLASTFRAME=0,RPARTS=[];
+let RNOW=0,RJQ=-9,RDUCK_KEY=0,RDUCK_BTN=0,RDUCK_CAN=0,RSWIPE=-9;
+const MK={suit:'#2f6fd6',trim:'#f4f6fa',hop:0,cat:'suit',pending:'',msg:''};
+
+/* ---------- the profile: DollarPounds, best distance, what is owned and worn ---------- */
+function raceLoadProfile(){
+  let p=null;try{p=JSON.parse(localStorage.getItem(RACE_KEY)||'null');}catch(e){p=null;}
+  if(!p||typeof p!=='object')p={};
+  const w=Object.assign({},RDEFAULT_WORN,p.worn||{});
+  if(p.worn&&p.worn.outfit&&!p.worn.suit)w.suit=p.worn.outfit;
+  const worn={};
+  RCATS.forEach(([cat])=>{const id=w[cat];worn[cat]=(RITEMS[id]&&RITEMS[id].cat===cat)?id:RDEFAULT_WORN[cat];});
+  return{dp:Math.max(0,Number(p.dp)||0),best:Math.max(0,Number(p.best)||0),owned:Array.isArray(p.owned)?p.owned.filter(id=>RITEMS[id]):[],worn:worn,made:!!p.made};
+}
+function raceSaveProfile(){try{localStorage.setItem(RACE_KEY,JSON.stringify(RP));}catch(e){}}
+function raceOwns(id){const it=RITEMS[id];return!!it&&(it.price===0||RP.owned.indexOf(id)>=0);}
+function raceBuy(id){
+  const it=RITEMS[id];if(!it)return'That item is not in the shop.';
+  if(raceOwns(id))return'You already own this.';
+  if(RP.dp<it.price)return'You need '+it.price+' DollarPounds for this. You have '+RP.dp+'.';
+  RP.dp-=it.price;RP.owned.push(id);raceSaveProfile();return'';
+}
+function raceWear(id){
+  const it=RITEMS[id];if(!it)return'That item is not in the shop.';
+  if(!raceOwns(id))return'Buy it first.';
+  RP.worn[it.cat]=id;raceSaveProfile();return'';
+}
+function raceLook(w){
+  const W=Object.assign({},RDEFAULT_WORN,w||{});
+  const su=RITEMS[W.suit]||RITEMS[RDEFAULT_WORN.suit],tr=RITEMS[W.trim]||RITEMS[RDEFAULT_WORN.trim];
+  const go=RITEMS[W.goggles]||RITEMS[RDEFAULT_WORN.goggles],sc=RITEMS[W.scarf]||RITEMS[RDEFAULT_WORN.scarf],sk=RITEMS[W.skis]||RITEMS[RDEFAULT_WORN.skis];
+  return{suit:su.c,trim:tr.c,hat:RITEMS[W.hat]?W.hat:RDEFAULT_WORN.hat,gogC:go.c,gogNeon:W.goggles==='g-neon',scarfC:sc.c||null,skis:sk.c,skisNeon:W.skis==='k-neon'};
+}
+
+/* ---------- drawing the skier, in a side view facing right; (0,0) is where the skis touch the snow ---------- */
+function raceShade(hex,f){const n=parseInt(hex.slice(1),16);return'rgb('+Math.round(((n>>16)&255)*f)+','+Math.round(((n>>8)&255)*f)+','+Math.round((n&255)*f)+')';}
+function mkLerp(a,b,t){const p=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function raceDrawHead(c,hx,hy,L,sw){
+  c.fillStyle='#f2c7a0';c.beginPath();c.arc(hx,hy,6.5,0,Math.PI*2);c.fill();
+  if(L.hat==='h-beanie'){c.fillStyle=L.trim;c.beginPath();c.arc(hx,hy-0.5,6.9,Math.PI*1.02,Math.PI*1.98);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(hx-0.5,hy-7.6,2,0,Math.PI*2);c.fill();}
+  else if(L.hat==='h-helmet'){c.fillStyle='#c9d3df';c.beginPath();c.arc(hx,hy-0.8,7.2,Math.PI,Math.PI*2);c.fill();c.fillStyle=L.suit;c.fillRect(hx-7.2,hy-3.4,13,2.2);}
+  else if(L.hat==='h-santa'){c.fillStyle='#d6453d';c.beginPath();c.arc(hx,hy-0.5,7,Math.PI*1.02,Math.PI*1.98);c.fill();c.fillStyle='#ffffff';c.fillRect(hx-7.3,hy-2.2,14,2.6);c.beginPath();c.arc(hx+4,hy-7.2,2.2,0,Math.PI*2);c.fill();}
+  else if(L.hat==='h-crown'){c.fillStyle='#f6c453';c.beginPath();c.moveTo(hx-6,hy-4.5);c.lineTo(hx-7,hy-12);c.lineTo(hx-3,hy-8);c.lineTo(hx,hy-13);c.lineTo(hx+3,hy-8);c.lineTo(hx+7,hy-12);c.lineTo(hx+6,hy-4.5);c.closePath();c.fill();}
+  if(L.gogC){c.save();if(L.gogNeon){c.shadowColor=L.gogC;c.shadowBlur=8;}c.fillStyle=L.gogC;c.fillRect(hx+0.5,hy-2.6,6.2,3.8);c.restore();}
+  if(L.scarfC){c.strokeStyle=L.scarfC;c.lineWidth=3.6;c.lineCap='round';c.beginPath();c.moveTo(hx-1,hy+6);c.lineTo(hx+5,hy+7.5);c.stroke();c.beginPath();c.moveTo(hx-2,hy+7);c.quadraticCurveTo(hx-9,hy+9+sw*1.5,hx-13-2*Math.abs(sw),hy+8+sw);c.stroke();}
+}
+function raceDrawSkier(c,o){
+  const L=o.look,d=o.duck||0,sw=Math.sin(o.phase||0),air=!!o.air,plant=o.plant==null?0.5:o.plant;
+  c.save();c.translate(o.x,o.y);c.rotate(o.ang||0);if(o.tumble)c.rotate(o.tumble);c.scale(o.scale||1,o.scale||1);
+  c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle=L.skis;c.lineWidth=3.6;c.beginPath();c.moveTo(-17,-2.4);c.lineTo(23,-4.4);c.stroke();
+  if(L.skisNeon){c.save();c.shadowColor=L.skis;c.shadowBlur=8;c.beginPath();c.moveTo(-17,-2.4);c.lineTo(23,-4.4);c.stroke();c.restore();}
+  const hip=[-1+5*d,-20+11*d],shd=[3+12*d,-38+16*d];
+  const ankF=air?[7,-11]:[2,-4],ankB=air?[-3,-9]:[-4,-4];
+  const kneeF=air?[hip[0]+11,hip[1]+3]:[hip[0]+7+3*d,(hip[1]+ankF[1])/2+1];
+  const kneeB=[hip[0]+1+3*d,(hip[1]+ankB[1])/2+1];
+  c.strokeStyle=raceShade(L.suit,0.55);c.lineWidth=5;
+  c.beginPath();c.moveTo(hip[0],hip[1]);c.lineTo(kneeB[0],kneeB[1]);c.lineTo(ankB[0],ankB[1]);c.stroke();
+  c.beginPath();c.moveTo(hip[0],hip[1]);c.lineTo(kneeF[0],kneeF[1]);c.lineTo(ankF[0],ankF[1]);c.stroke();
+  c.fillStyle='#24262c';c.fillRect(ankB[0]-2.5,ankB[1]-1.5,6,4);c.fillRect(ankF[0]-2.5,ankF[1]-1.5,6,4);
+  const hB=air?[shd[0]-2,shd[1]-13]:[shd[0]-6+sw*1.2,shd[1]+15];
+  c.strokeStyle=raceShade(L.suit,0.8);c.lineWidth=4;
+  c.beginPath();c.moveTo(shd[0]-1,shd[1]+2);c.lineTo(shd[0]-4,shd[1]+9);c.lineTo(hB[0],hB[1]);c.stroke();
+  c.strokeStyle='#cfd7e2';c.lineWidth=2;
+  const tB=air?[hB[0]-4,hB[1]-10]:[hB[0]-7+5*plant,0];
+  c.beginPath();c.moveTo(hB[0],hB[1]);c.lineTo(tB[0],tB[1]);c.stroke();
+  c.strokeStyle=L.suit;c.lineWidth=11;c.beginPath();c.moveTo(hip[0],hip[1]);c.lineTo(shd[0],shd[1]);c.stroke();
+  c.strokeStyle=L.trim;c.lineWidth=2.4;
+  const mx=hip[0]+(shd[0]-hip[0])*0.5,my=hip[1]+(shd[1]-hip[1])*0.5;
+  c.beginPath();c.moveTo(mx-2.8,my-3.2);c.lineTo(mx+2.8,my+3.2);c.stroke();
+  raceDrawHead(c,shd[0]+5+2*d,shd[1]-9-2*d,L,sw);
+  const hF=air?[shd[0]+5,shd[1]-14]:[shd[0]+13+sw*0.6,shd[1]+13-sw*0.5];
+  c.strokeStyle=L.suit;c.lineWidth=4;
+  c.beginPath();c.moveTo(shd[0]+1,shd[1]+2);c.lineTo(shd[0]+7,shd[1]+10);c.lineTo(hF[0],hF[1]);c.stroke();
+  c.strokeStyle='#cfd7e2';c.lineWidth=2;
+  const tF=air?[hF[0]+4,hF[1]-10]:[hF[0]+6-4*plant,0];
+  c.beginPath();c.moveTo(hF[0],hF[1]);c.lineTo(tF[0],tF[1]);c.stroke();
+  c.restore();
+}
+function raceIcon(c,id){
+  const it=RITEMS[id];c.clearRect(0,0,112,112);
+  if(it.cat==='suit'||it.cat==='trim'){c.fillStyle=it.c;c.beginPath();c.arc(56,56,38,0,Math.PI*2);c.fill();c.lineWidth=4;c.strokeStyle=it.cat==='trim'?'#c9d3df':'rgba(255,255,255,.35)';c.stroke();return;}
+  if(it.cat==='skis'){c.lineCap='round';c.strokeStyle=it.c;c.lineWidth=7;c.beginPath();c.moveTo(20,84);c.lineTo(92,40);c.stroke();c.beginPath();c.moveTo(34,94);c.lineTo(100,50);c.stroke();return;}
+  const L=raceLook(RP.worn);
+  if(it.cat==='hat')L.hat=id;
+  if(it.cat==='goggles'){L.gogC=it.c;L.gogNeon=id==='g-neon';}
+  if(it.cat==='scarf')L.scarfC=it.c||null;
+  c.save();c.translate(56,58);c.scale(3.4,3.4);raceDrawHead(c,0,0,L,0);c.restore();
+}
+
+/* ---------- the character maker ---------- */
+function raceRefresh(){
+  if(!RP)return;
+  const make=!RP.made||RMAKING;
+  const a=$('rmake'),b=$('rplay');
+  if(a)a.hidden=!make;
+  if(b)b.hidden=make;
+  ['mkdp','rdp'].forEach(k=>{const e=$(k);if(e)e.textContent=RP.dp;});
+  const best=$('rbest');if(best)best.textContent=RP.best;
+  if(make)mkRender();
+  const go=$('rgo');
+  if(go&&!RRUNNING&&!RINTRO){go.disabled=false;go.textContent=(RG&&RG.over)?'Run again':'Start run';}
+}
+function mkOpen(){if(RRUNNING||RINTRO)return;RMAKING=true;MK.msg='';MK.pending='';raceRefresh();raceEnsureLoop();}
+function mkDone(){RP.made=true;RMAKING=false;MK.msg='';MK.pending='';raceSaveProfile();raceRefresh();}
+function mkTab(k){MK.cat=k;MK.pending='';mkRender();}
+function mkPick(id){
+  if(!RITEMS[id])return;
+  MK.msg='';
+  if(raceOwns(id)){raceWear(id);MK.hop=1;MK.pending='';}
+  else MK.pending=id;
+  raceRefresh();
+}
+function mkUnlock(){
+  const id=MK.pending;if(!id)return;
+  const err=raceBuy(id);
+  if(err){MK.msg=err;MK.pending='';}
+  else{raceWear(id);MK.hop=1;MK.msg=RITEMS[id].label+' unlocked. Looking good.';MK.pending='';}
+  raceRefresh();
+}
+function mkSurprise(){
+  RCATS.forEach(([cat])=>{const ids=Object.keys(RITEMS).filter(id=>RITEMS[id].cat===cat&&raceOwns(id));if(ids.length)raceWear(ids[Math.floor(Math.random()*ids.length)]);});
+  MK.hop=1;MK.pending='';MK.msg='A fresh look. Tap any piece to change it.';raceRefresh();
+}
+function mkRender(){
+  const tabs=$('mktabs'),opts=$('mkopts');if(!tabs||!opts)return;
+  tabs.innerHTML=RCATS.map(([k,l])=>'<button class="mk-tab'+(MK.cat===k?' on':'')+'" onclick="mkTab(\''+k+'\')">'+l+'</button>').join('');
+  const worn=RP.worn[MK.cat];
+  opts.innerHTML=Object.keys(RITEMS).filter(id=>RITEMS[id].cat===MK.cat).map(id=>{
+    const it=RITEMS[id],own=raceOwns(id),on=worn===id;
+    return '<button class="mk-opt'+(on?' on':'')+(own?'':' lock')+'" onclick="mkPick(\''+id+'\')"><canvas width="112" height="112" data-icon="'+id+'"></canvas><small>'+it.label+'</small><span class="tag">'+(own?(on?'Wearing':'Owned'):it.price+' DP')+'</span></button>';
+  }).join('');
+  opts.querySelectorAll('canvas[data-icon]').forEach(cv=>raceIcon(cv.getContext('2d'),cv.getAttribute('data-icon')));
+  mkMsgShow();
+}
+function mkMsgShow(){
+  const el=$('mkmsg');if(!el)return;
+  if(MK.pending){
+    const it=RITEMS[MK.pending];
+    if(it.price>RP.dp)el.innerHTML='You need '+it.price+' DollarPounds for '+esc(it.label)+'. You have '+RP.dp+'. Earn more in the race.';
+    else el.innerHTML='Unlock '+esc(it.label)+' for '+it.price+' DollarPounds? <button class="btn sm" onclick="mkUnlock()">Unlock</button>';
+  }else el.textContent=MK.msg||'';
+}
+function mkFrame(dt){
+  const T=raceLook(RP.worn),k=Math.min(1,dt*9);
+  MK.suit=mkLerp(MK.suit,T.suit,k);MK.trim=mkLerp(MK.trim,T.trim,k);
+  MK.hop=Math.max(0,MK.hop-dt*2.4);
+  raceDrawPreview(Object.assign({},T,{suit:MK.suit,trim:MK.trim}),MK.hop,performance.now()/1000);
+}
+function raceDrawPreview(L,hop,time){
+  const c=MC;if(!c)return;const W=420,H=300;
+  c.clearRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9fd6f5');g.addColorStop(0.6,'#e8f6ff');g.addColorStop(1,'#ffffff');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#ffffff';c.beginPath();c.ellipse(W/2,H*0.86,W*0.46,26,0,0,Math.PI*2);c.fill();
+  c.fillStyle='rgba(120,160,200,.25)';c.beginPath();c.ellipse(W/2,H*0.86+8,W*0.38,10,0,0,Math.PI*2);c.fill();
+  const bob=Math.sin(time*2.2)*1.6,jump=-Math.sin(Math.min(1,hop)*Math.PI)*34;
+  raceDrawSkier(c,{x:W/2,y:H*0.86+bob+jump,ang:-0.04,look:L,duck:0,air:hop>0.01,phase:time*4,plant:0.5+0.5*Math.sin(time*3),scale:2.7});
+}
+</script>
+<script>
+/* ---------- the run: downhill, jump and duck ---------- */
+function raceGround(x){return 0.2*x+10*Math.sin(x/260)+5*Math.sin(x/110+1.1)+2.5*Math.sin(x/47+0.4);}
+function raceSlope(x){return 0.2+(10/260)*Math.cos(x/260)+(5/110)*Math.cos(x/110+1.1)+(2.5/47)*Math.cos(x/47+0.4);}
+function raceNewRun(){return{wx:30,v:0,h:0,vy:0,coy:0,duck:0,dist:0,obs:[],nextX:RSX+420,over:false,tumble:0,t0:0};}
+function raceCam(){
+  if(RG&&(RRUNNING||RG.over))return{x:RG.wx-RSX,y:raceGround(RG.wx)-RGY};
+  return{x:0,y:raceGround(RSX)-RGY};
+}
+function raceSpray(x,y,k){if(Math.random()<0.55*k)RPARTS.push({x:x-6+Math.random()*4,y:y-1,vx:-(40+Math.random()*60),vy:-(50+Math.random()*70),life:0.45});}
+function raceUpdateParts(dt){RPARTS.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;});RPARTS=RPARTS.filter(p=>p.life>0).slice(-90);}
+function raceSpawn(g){
+  while(g.nextX<g.wx+RW+200){
+    const x=g.nextX,m=Math.max(0,(x-RSX)/30),r=Math.random();
+    if(r<0.4)g.obs.push({t:'mogul',x:x,w:30,h:16});
+    else if(r<0.7)g.obs.push({t:'stump',x:x,w:24,h:26});
+    else g.obs.push({t:'branch',x:x,w:46,lo:42,hi:58});
+    g.nextX=x+Math.max(240,360-m*1.2)+Math.random()*140;
+  }
+}
+function raceStart(){
+  if(!RP||!RP.made||RMAKING||!RSHOWN||RRUNNING||RINTRO)return;
+  RG=raceNewRun();RINTRO={t:0};RPARTS=[];RJQ=-9;RSWIPE=-9;
+  const go=$('rgo');if(go){go.disabled=true;go.textContent='Ready…';}
+  const last=$('rlast');if(last)last.textContent='';
+  raceEnsureLoop();
+}
+function raceSkipIntro(){if(RINTRO)RINTRO.t=RINTRO_S;}
+function raceJumpPress(){if(RINTRO){raceSkipIntro();return;}RJQ=RNOW;}
+function raceCrash(g){
+  g.over=true;g.tumble=0;RRUNNING=false;
+  const m=Math.floor(Math.max(0,g.dist)/30),won=Math.floor(m/20);
+  RP.dp+=won;RP.best=Math.max(RP.best,m);raceSaveProfile();
+  const last=$('rlast');if(last)last.textContent='Wipe out at '+m+' m. You earned '+won+' DollarPound'+(won===1?'':'s')+'.';
+  raceRefresh();
+}
+function raceStep(dt){
+  RNOW+=dt;
+  if(RINTRO){
+    RINTRO.t+=dt;
+    const p=Math.min(1,RINTRO.t/RINTRO_S),e=p*p;
+    RG.wx=30+(RSX-30)*e;
+    raceSpray(RG.wx,raceGround(RG.wx),0.6+e);
+    raceUpdateParts(dt);
+    if(p>=1){RINTRO=null;RRUNNING=true;RG.v=RSTART_V;RG.t0=RNOW;raceRefresh();}
+    return;
+  }
+  if(!RG)return;
+  if(RG.over){RG.tumble+=dt*7;RG.vy-=RGRAV*dt;RG.h=Math.max(0,RG.h+RG.vy*dt);if(RG.h<=0)RG.vy=0;raceUpdateParts(dt);return;}
+  if(!RRUNNING)return;
+  const g=RG;
+  const want=(RDUCK_KEY||RDUCK_BTN||RDUCK_CAN||RNOW<RSWIPE)?1:0;
+  g.duck+=Math.max(-8*dt,Math.min(8*dt,want-g.duck));
+  if(g.h<=0)g.coy=RCOYOTE;else g.coy-=dt;
+  if(RNOW-RJQ<RBUFFER&&g.coy>0){g.vy=RJUMP_V;g.coy=0;RJQ=-9;}
+  g.vy-=RGRAV*dt;g.h+=g.vy*dt;
+  if(g.h<=0){g.h=0;g.vy=0;}
+  if(g.h<=0)g.v+=(RACC*raceSlope(g.wx)-RDRAG*g.v)*dt;
+  g.v=Math.max(RSPEED_MIN,Math.min(RSPEED_MAX,g.v));
+  g.wx+=g.v*dt;g.dist=g.wx-RSX;
+  if(g.h<=0)raceSpray(g.wx-14,raceGround(g.wx),0.5+g.v/400);
+  raceSpawn(g);
+  g.obs=g.obs.filter(o=>o.x+o.w>g.wx-160);
+  const bottom=g.h,top=g.h+50-20*g.duck;
+  for(const o of g.obs){
+    if(g.wx+14<o.x||g.wx-14>o.x+o.w)continue;
+    const hit=o.t==='branch'?(top>o.lo&&bottom<o.hi):(bottom<o.h);
+    if(hit){raceCrash(g);break;}
+  }
+  raceUpdateParts(dt);
+}
+function raceRidge(c,par,base,col,amp,seed,camX){
+  c.fillStyle=col;c.beginPath();c.moveTo(0,RH);
+  for(let sx=0;sx<=RW;sx+=8){const x=camX*par+sx;c.lineTo(sx,base-amp*(0.55+0.45*Math.sin(x*0.011+seed))-amp*0.3*Math.sin(x*0.029+seed*1.7));}
+  c.lineTo(RW,RH);c.closePath();c.fill();
+}
+function raceTrees(c,camX){
+  const off=camX*0.7;c.fillStyle='#5f8f7d';
+  for(let k=Math.floor(off/40)-1;k<=Math.floor((off+RW)/40)+1;k++){
+    const r=Math.abs(Math.sin(k*12.9898)*43758.5453)%1;if(r<0.45)continue;
+    const x=k*40-off+(r-0.5)*12,h=18+r*16;
+    c.beginPath();c.moveTo(x-7,134);c.lineTo(x,134-h);c.lineTo(x+7,134);c.closePath();c.fill();
+  }
+}
+function raceDrawObs(c,o,cam){
+  const sx=o.x-cam.x,base=raceGround(o.x)-cam.y;
+  if(o.t==='mogul'){c.fillStyle='#ffffff';c.strokeStyle='#a9c8e2';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,base);c.quadraticCurveTo(sx+o.w*0.5,base-o.h*2.1,sx+o.w,base);c.closePath();c.fill();c.stroke();}
+  else if(o.t==='stump'){c.fillStyle='#7a5238';c.fillRect(sx+3,base-o.h,o.w-6,o.h);c.fillStyle='#d8b48a';c.beginPath();c.ellipse(sx+o.w/2,base-o.h,o.w/2-3,3.5,0,0,Math.PI*2);c.fill();c.fillStyle='#ffffff';c.fillRect(sx+1,base-2,o.w-2,2.5);}
+  else{c.strokeStyle='#6b4a33';c.lineWidth=5;c.beginPath();c.moveTo(sx+o.w/2,0);c.lineTo(sx+o.w/2,base-o.hi);c.stroke();c.fillStyle='#2f7d5b';c.fillRect(sx,base-o.hi,o.w,o.hi-o.lo);c.fillStyle='#ffffff';c.fillRect(sx,base-o.hi,o.w,3);}
+}
+function raceDraw(){
+  const c=RC;if(!c)return;
+  const cam=raceCam(),W=RW,H=RH;
+  c.clearRect(0,0,W,H);
+  const sk=c.createLinearGradient(0,0,0,150);sk.addColorStop(0,'#7fc4ee');sk.addColorStop(1,'#eaf7ff');c.fillStyle=sk;c.fillRect(0,0,W,H);
+  raceRidge(c,0.14,128,'#b4cfe8',48,1.0,cam.x);
+  raceRidge(c,0.3,142,'#e3f0fa',24,2.3,cam.x);
+  raceTrees(c,cam.x);
+  const gp=[];for(let sx=0;sx<=W;sx+=6)gp.push([sx,raceGround(cam.x+sx)-cam.y]);
+  c.beginPath();c.moveTo(0,H);gp.forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(W,H);c.closePath();
+  const gg=c.createLinearGradient(0,RGY-80,0,H);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#cbe0f2');c.fillStyle=gg;c.fill();
+  c.save();c.strokeStyle='rgba(110,150,190,0.28)';c.lineWidth=1.2;c.setLineDash([16,22]);c.lineDashOffset=cam.x%38;
+  [12,27,42].forEach(off=>{c.beginPath();gp.forEach((p,i)=>{if(i)c.lineTo(p[0],p[1]+off);else c.moveTo(p[0],p[1]+off);});c.stroke();});
+  c.restore();
+  if(RG)RG.obs.forEach(o=>{if(o.x-cam.x<W+20&&o.x+o.w-cam.x>-20)raceDrawObs(c,o,cam);});
+  const wx=RG?RG.wx:RSX,h=RG?RG.h:0,ang=Math.atan(raceSlope(wx));
+  raceDrawSkier(c,{x:wx-cam.x,y:raceGround(wx)-cam.y-h,ang:ang,tumble:(RG&&RG.over)?RG.tumble:0,look:raceLook(RP.worn),duck:RG?RG.duck:0,air:!!(RG&&RG.h>0),phase:RG?RG.wx*0.05:0,plant:RG?0.5+0.5*Math.sin(RG.wx*0.04):0.3,scale:1});
+  c.fillStyle='#ffffff';
+  RPARTS.forEach(p=>{c.globalAlpha=Math.max(0,Math.min(1,p.life*2.2));c.fillRect(p.x-cam.x,p.y-cam.y,2.6,2.6);});
+  c.globalAlpha=1;
+  c.fillStyle='#1b1830';c.font='bold 15px system-ui, sans-serif';c.textAlign='left';
+  c.fillText(Math.floor(Math.max(0,RG?RG.dist:0)/30)+' m',12,22);
+  if(RRUNNING&&RG&&RNOW-RG.t0<0.9){c.textAlign='center';c.font='bold 46px system-ui, sans-serif';c.lineWidth=6;c.strokeStyle='#1b1830';c.strokeText('GO!',W/2,H*0.38);c.fillStyle='#ffffff';c.fillText('GO!',W/2,H*0.38);}
+  if(RG&&RG.over&&RG.tumble>0.9){c.textAlign='center';c.font='bold 30px system-ui, sans-serif';c.lineWidth=6;c.strokeStyle='#1b1830';c.strokeText('Wipe out!',W/2,H*0.38);c.fillStyle='#ffffff';c.fillText('Wipe out!',W/2,H*0.38);}
+}
+
+/* ---------- the controls: keys, on-screen buttons, taps and swipes on the picture ---------- */
+window.addEventListener('keydown',e=>{
+  if(!RSHOWN||RMAKING)return;
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)raceJumpPress();}
+  else if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();RDUCK_KEY=1;}
+});
+window.addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')RDUCK_KEY=0;});
+function raceBind(){
+  const j=$('rjump'),d=$('rduck'),cv=$('rgame');
+  if(j)j.addEventListener('pointerdown',e=>{e.preventDefault();raceJumpPress();});
+  if(d){
+    const on=()=>{RDUCK_BTN=1;d.classList.add('down');},off=()=>{RDUCK_BTN=0;d.classList.remove('down');};
+    d.addEventListener('pointerdown',e=>{e.preventDefault();on();});
+    ['pointerup','pointerleave','pointercancel'].forEach(t=>d.addEventListener(t,off));
+  }
+  if(cv){
+    let st=null;
+    cv.addEventListener('pointerdown',e=>{
+      const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)/Math.max(1,r.height)*RH;
+      st={y:e.clientY,t:performance.now()};
+      if(y<RH/2)raceJumpPress();else RDUCK_CAN=1;
+    });
+    cv.addEventListener('pointerup',e=>{
+      RDUCK_CAN=0;
+      if(st){const dy=e.clientY-st.y,dt=performance.now()-st.t;if(dy>40&&dt<500)RSWIPE=RNOW+0.6;else if(dy<-40&&dt<500)raceJumpPress();}
+      st=null;
+    });
+    ['pointerleave','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{RDUCK_CAN=0;st=null;}));
+  }
+}
+
+/* ---------- the loop: one frame at a time while the race or the maker is open ---------- */
+function raceEnsureLoop(){if(!RLOOP&&RSHOWN){RLOOP=true;RLASTFRAME=0;requestAnimationFrame(raceFrame);}}
+function raceFrame(t){
+  if(!RSHOWN){RLOOP=false;return;}
+  requestAnimationFrame(raceFrame);
+  const dt=RLASTFRAME?Math.min(0.05,(t-RLASTFRAME)/1000):0.016;RLASTFRAME=t;
+  if(RMAKING||!RP.made)mkFrame(dt);
+  else{raceStep(dt);raceDraw();}
+}
+function raceShown(on){RSHOWN=!!on;raceRefresh();if(RSHOWN)raceEnsureLoop();}
+RP=raceLoadProfile();RC=$('rgame').getContext('2d');MC=$('mkcanvas').getContext('2d');raceBind();
+</script>
+<script>
+/* The hotel in 3D. The 3D library loads only when this screen opens. */
+const HSCENE_KINDS=['round','banish','night','murder'];
+const HDAY_HEX=0xbcd7ee,HNIGHT_HEX=0x1a2238;
+const HHOLD={f:0,b:0,l:0,r:0,u:0,d:0};
+const HKEYS={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',KeyQ:'u',KeyE:'d'};
+const HVIEWS={front:{p:[0,6,46],t:[0,7,0]},slope:{p:[14,3,28],t:[14,0,-40]},terrace:{p:[-7,6.5,26],t:[0,4,9]},lift:{p:[-12,5,18],t:[-30,10,-80]}};
+const HLOOK={yaw:0,pitch:0},HPOS={x:0,y:6,z:46};
+const HANIMS=[],HWINDOWS=[],HCABINS=[],HRINGS=[],HFIGS=[];
+const HLIFT_A=[-60,13,-60],HLIFT_B=[40,13,-140];
+const HNO_LIB='The 3D picture did not load. Check the internet connection, then tap Go to the Hotel in 3D again.';
+let hR=null,hSC=null,hCAM=null,hHEMI=null,hSUN=null,hDAY=null,hNIGHT=null,hTWEEN=null,hCURRENT=null,hLAST=0;
+let hSHOWN=false,hLOOP=false,hBUILT=false,hCONTROLS=false,hLIB='',hPLAYED='';
+let hSeed=20261212;
+function hRnd(a,b){hSeed=(hSeed*1664525+1013904223)>>>0;return a+(b-a)*(hSeed/4294967296);}
+function hCoin(p){return hRnd(0,1)<p;}
+function hotelMsg(t){const m=$('stagemsg');m.textContent=t||'';m.hidden=!t;}
+function hotelCaption(t){$('cap').textContent=t;}
+
+/* ---------- scene links: #EV1:{v,ev,n} ---------- */
+function hotelReadScene(){
+  const m=/EV1:([A-Za-z0-9_\-]+)/.exec(hashText());
+  if(!m)return null;
+  let d=null;try{d=JSON.parse(b64ToUtf8(m[1]));}catch(e){d=null;}
+  if(!d||d.v!==1||HSCENE_KINDS.indexOf(d.ev)<0)return{bad:true};
+  const n=Number(d.n)||0;
+  if((d.ev==='banish'||d.ev==='murder')&&!(n>=1&&n<=99))return{bad:true};
+  return{ev:d.ev,n:n};
+}
+
+/* ---------- the building, the slope and the chairlift (simple shapes, after the photos) ---------- */
+function hotelMat(color,extra){return new THREE.MeshLambertMaterial(Object.assign({color:color},extra||{}));}
+function hotelBox(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),hotelMat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function hotelWindow(parent,x,y,z,floor,lit){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.8,0.12),new THREE.MeshLambertMaterial({color:0x2c3446,emissive:0xffd27a,emissiveIntensity:lit?0.9:0}));
+  m.position.set(x,y,z);parent.add(m);
+  HWINDOWS.push({m:m,lit:lit,floor:floor});
+}
+function hFigure(color){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.42,1.4,8),hotelMat(color,{transparent:true,opacity:1}));
+  body.position.y=1.1;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),hotelMat(0xf1c9a5,{transparent:true,opacity:1}));
+  head.position.y=2;g.add(head);
+  return g;
+}
+function hotelSnowTexture(){
+  const c=document.createElement('canvas');c.width=128;c.height=128;
+  const g=c.getContext('2d');
+  g.fillStyle='#f3f8fc';g.fillRect(0,0,128,128);
+  for(let i=0;i<260;i++){g.fillStyle=hCoin(0.5)?'#dbe7f2':'#ffffff';g.fillRect(Math.floor(hRnd(0,126)),Math.floor(hRnd(0,126)),2,2);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);
+  return t;
+}
+function hotelWoodTexture(){
+  // timber cladding: horizontal boards with a dark seam between them
+  const c=document.createElement('canvas');c.width=128;c.height=128;
+  const g=c.getContext('2d');
+  for(let y=0;y<128;y+=16){
+    g.fillStyle=hCoin(0.5)?'#7a5536':'#8c6240';g.fillRect(0,y,128,16);
+    g.fillStyle='#4a2f1c';g.fillRect(0,y+15,128,1);
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,6);
+  return t;
+}
+function hotelForest(){
+  // 150 pines, each made of three layers: lower branches, upper branches and snow on top. One instanced mesh per layer.
+  const T=[];
+  for(let i=0;i<150;i++){
+    const x=hRnd(-170,170),z=hRnd(-160,130);
+    if(Math.abs(x-14)<20&&z<60)continue;
+    if(Math.abs(x)<42&&z>-12&&z<60)continue;
+    const h=hRnd(5,11),r=hRnd(1.6,2.6);
+    T.push({x:x,z:z,h:h,r:r});
+  }
+  const n=T.length;
+  const low=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),hotelMat(0x2b5a40),n);
+  const up=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),hotelMat(0x35694b),n);
+  const snow=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),hotelMat(0xf2f8fd),n);
+  const d=new THREE.Object3D();
+  T.forEach((t,i)=>{
+    d.position.set(t.x,t.h*0.3,t.z);d.scale.set(t.r,t.h*0.6,t.r);d.updateMatrix();low.setMatrixAt(i,d.matrix);
+    d.position.set(t.x,t.h*0.66,t.z);d.scale.set(t.r*0.7,t.h*0.5,t.r*0.7);d.updateMatrix();up.setMatrixAt(i,d.matrix);
+    d.position.set(t.x,t.h*0.845,t.z);d.scale.set(t.r*0.182,t.h*0.13,t.r*0.182);d.updateMatrix();snow.setMatrixAt(i,d.matrix);
+  });
+  [low,up,snow].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;hSC.add(m);});
+}
+let hFLAKES=null;
+function hotelSnowfall(){
+  // falling snow: points that drift down over the hotel and wrap back to the top
+  const n=600,pos=new Float32Array(n*3),spd=new Float32Array(n);
+  for(let i=0;i<n;i++){pos[i*3]=hRnd(-85,85);pos[i*3+1]=hRnd(0,40);pos[i*3+2]=hRnd(-85,70);spd[i]=hRnd(0.6,1.4);}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.45,transparent:true,opacity:0.85,depthWrite:false}));
+  pts.frustumCulled=false;
+  hSC.add(pts);hFLAKES={pts:pts,pos:pos,spd:spd};
+}
+function hotelSnowStep(k){
+  if(!hFLAKES)return;
+  const p=hFLAKES.pos,s=hFLAKES.spd;
+  for(let i=0;i<s.length;i++){
+    p[i*3+1]-=0.05*s[i]*k;
+    p[i*3]+=0.02*Math.sin(p[i*3+1]*0.4+i)*k;
+    if(p[i*3+1]<0)p[i*3+1]+=40;
+  }
+  hFLAKES.pts.geometry.attributes.position.needsUpdate=true;
+}
+function hotelWorld(){
+  for(let i=0;i<7;i++){
+    const h=hRnd(70,120),R=hRnd(40,70);
+    const px=-230+i*75+hRnd(-10,10),pz=-240-hRnd(0,50);
+    const peak=new THREE.Mesh(new THREE.ConeGeometry(R,h,7),hotelMat(0x8fa6bd));
+    peak.position.set(px,h/2-4,pz);hSC.add(peak);
+    // the snowcap: the top third of the peak, sitting on its slopes
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(R*0.34,h*0.34,7),hotelMat(0xf2f8fd));
+    cap.position.set(px,h-4-h*0.17,pz);hSC.add(cap);
+  }
+  const snow=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertMaterial({color:0xffffff,map:hotelSnowTexture()}));
+  snow.rotation.x=-Math.PI/2;snow.receiveShadow=true;hSC.add(snow);
+  const piste=new THREE.Mesh(new THREE.PlaneGeometry(34,420),hotelMat(0xdbe9f6));
+  piste.rotation.x=-Math.PI/2;piste.position.set(14,0.03,-40);piste.receiveShadow=true;hSC.add(piste);
+  hotelForest();
+  // The hotel: timber chalet, balconies, snowy roof, a raised terrace over the slope
+  const HG=new THREE.Group();hSC.add(HG);
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(22,13,11),new THREE.MeshLambertMaterial({color:0xffffff,map:hotelWoodTexture()}));
+  wall.position.set(0,6.5,0);wall.castShadow=true;wall.receiveShadow=true;HG.add(wall);
+  hotelBox(HG,22.4,1.3,11.4,0x6d7480,0,0.65,0);
+  hotelBox(HG,1.8,5,1.8,0x7b7f88,7.5,19.5,-2.5);
+  hotelBox(HG,2.1,0.3,2.1,0xf7fbff,7.5,22.1,-2.5);
+  hotelBox(HG,22.6,0.8,11.6,0x3b2619,0,13.2,0);
+  const th=0.55,dd=8.4;
+  hotelBox(HG,23.4,0.6,dd,0xf7fbff,0,19.2-(dd/2)*Math.sin(th),(dd/2)*Math.cos(th)).rotation.x=th;
+  hotelBox(HG,23.4,0.6,dd,0xf7fbff,0,19.2-(dd/2)*Math.sin(th),-(dd/2)*Math.cos(th)).rotation.x=-th;
+  [2.6,6.4,10.2].forEach((fy,fi)=>{
+    for(let k=-2;k<=2;k++){hotelWindow(HG,k*4.2,fy+0.2,5.58,fi,hCoin(0.45));}
+    for(let k=-2;k<=2;k++){hotelWindow(HG,k*4.2,fy+0.2,-5.58,fi,hCoin(0.4));}
+    hotelBox(HG,20,0.35,2.2,0x4a2f1c,0,fy-1.0,6.6);
+    hotelBox(HG,20,0.9,0.08,0x7a5536,0,fy-0.45,7.7);
+  });
+  hotelBox(hSC,19,0.5,7.5,0x5b3d24,1,3,9.3);
+  [[-8,6.3],[9,6.3],[-8,12.3],[9,12.3]].forEach(p=>hotelBox(hSC,0.5,3,0.5,0x3b2619,p[0],1.5,p[1]));
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,0.12,14),hotelMat(0xf4ead2));
+  top.position.set(0,3.6,9.5);hSC.add(top);
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.12,0.6),hotelMat(0x5b3d24));
+    seat.position.set(Math.cos(a)*2.1,3.45,9.5+Math.sin(a)*2.1);hSC.add(seat);
+  }
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.06,8,40),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0}));
+  ring.rotation.x=Math.PI/2;ring.position.set(0,3.9,9.5);hSC.add(ring);HRINGS.push(ring);
+  [[-6,8.1,0x1f8f86],[6,8.1,0xc0392b]].forEach(u=>{
+    hotelBox(hSC,0.1,2.6,0.1,0x3b2619,u[0],4.6,u[1]);
+    const canopy=new THREE.Mesh(new THREE.ConeGeometry(1.8,0.9,10),hotelMat(u[2]));
+    canopy.position.set(u[0],6.2,u[1]);hSC.add(canopy);
+  });
+  hotelBox(HG,2.4,2.4,0.2,0x1fb3a6,9,10.5,5.7);
+  hotelBox(hSC,12,10,9,0xe9e1d4,-18,5,0);
+  hotelBox(hSC,12.6,0.7,9.6,0x3d3d44,-18,10.35,0);
+  [[10,22,0xe74c3c],[18,6,0x2e86de],[4,-12,0xf1c40f],[22,-30,0x27ae60]].forEach(p=>{const f=hFigure(p[2]);f.position.set(p[0],0,p[1]);hSC.add(f);});
+  // Chairlift: two pylons, a cable, and cabins that travel along it
+  const ax=HLIFT_A[0],az=HLIFT_A[2],bx=HLIFT_B[0],bz=HLIFT_B[2];
+  [[ax,az],[bx,bz]].forEach(p=>hotelBox(hSC,0.4,12,0.4,0x4b5563,p[0],6,p[1]));
+  const len=Math.sqrt((bx-ax)*(bx-ax)+(bz-az)*(bz-az));
+  const cable=hotelBox(hSC,len,0.12,0.12,0x111111,(ax+bx)/2,13,(az+bz)/2);
+  cable.rotation.y=Math.atan2(-(bz-az),bx-ax);
+  for(let i=0;i<6;i++){HCABINS.push({m:hotelBox(hSC,1.1,0.9,0.9,i%2?0xe74c3c:0xf1c40f,ax,12.2,az),t:i/6});}
+  hotelSnowfall();
+}
+</script>
+<script>
+/* ---------- building the scene, looking and walking ---------- */
+function hotelBuild(){
+  const stage=$('stage');
+  const w=stage.clientWidth||640,h=stage.clientHeight||400;
+  hR=new THREE.WebGLRenderer({antialias:true});
+  hR.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  hR.setSize(w,h);
+  hR.shadowMap.enabled=true;hR.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.insertBefore(hR.domElement,$('cap'));
+  hSC=new THREE.Scene();
+  hDAY=new THREE.Color(HDAY_HEX);hNIGHT=new THREE.Color(HNIGHT_HEX);
+  hSC.background=new THREE.Color(HDAY_HEX);
+  hSC.fog=new THREE.Fog(HDAY_HEX,110,320);
+  hHEMI=new THREE.HemisphereLight(0xffffff,0x8ea8c0,0.95);hSC.add(hHEMI);
+  hSUN=new THREE.DirectionalLight(0xfff3dc,0.85);hSUN.position.set(40,90,30);
+  hSUN.castShadow=true;hSUN.shadow.mapSize.set(2048,2048);
+  const sh=hSUN.shadow.camera;sh.left=-85;sh.right=85;sh.top=85;sh.bottom=-85;sh.near=10;sh.far=230;sh.updateProjectionMatrix();
+  hSUN.shadow.bias=-0.0004;hSUN.shadow.normalBias=0.05;
+  hSC.add(hSUN);
+  hCAM=new THREE.PerspectiveCamera(58,w/h,0.1,600);
+  hotelWorld();
+  hotelGoTo(HVIEWS.front);
+}
+function hotelResize(){
+  if(!hR||!hCAM)return;
+  const s=$('stage');const w=s.clientWidth||640,h=s.clientHeight||400;
+  hR.setSize(w,h);hCAM.aspect=w/h;hCAM.updateProjectionMatrix();
+}
+function hotelAngles(p,t){
+  const dx=t[0]-p[0],dy=t[1]-p[1],dz=t[2]-p[2];
+  return{yaw:Math.atan2(-dx,-dz),pitch:Math.max(-1.2,Math.min(1.2,Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))))};
+}
+function hotelGoTo(v){const a=hotelAngles(v.p,v.t);HPOS.x=v.p[0];HPOS.y=v.p[1];HPOS.z=v.p[2];HLOOK.yaw=a.yaw;HLOOK.pitch=a.pitch;}
+function hotelFlyTo(k,dur){
+  const v=HVIEWS[k];if(!v||!hR)return;
+  const a=hotelAngles(v.p,v.t);
+  hTWEEN={t0:performance.now(),dur:dur||2200,from:{x:HPOS.x,y:HPOS.y,z:HPOS.z,yaw:HLOOK.yaw,pitch:HLOOK.pitch},to:{x:v.p[0],y:v.p[1],z:v.p[2],yaw:a.yaw,pitch:a.pitch}};
+}
+function hotelStepTween(){
+  if(!hTWEEN)return;
+  const p=Math.min(1,(performance.now()-hTWEEN.t0)/hTWEEN.dur),e=p*p*(3-2*p);
+  const f=hTWEEN.from,t=hTWEEN.to;
+  let dyaw=t.yaw-f.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));
+  HPOS.x=f.x+(t.x-f.x)*e;HPOS.y=f.y+(t.y-f.y)*e;HPOS.z=f.z+(t.z-f.z)*e;
+  HLOOK.yaw=f.yaw+dyaw*e;HLOOK.pitch=f.pitch+(t.pitch-f.pitch)*e;
+  if(p>=1)hTWEEN=null;
+}
+
+/* ---------- scene animations ---------- */
+function hotelQueue(delay,dur,fn){HANIMS.push({t0:performance.now()+delay,dur:dur,fn:fn,done:false});}
+function hotelRunAnims(){
+  const t=performance.now();
+  HANIMS.forEach(a=>{
+    if(a.done||t<a.t0)return;
+    const p=a.dur>0?Math.min(1,(t-a.t0)/a.dur):1;
+    a.fn(p);
+    if(p>=1)a.done=true;
+  });
+  for(let i=HANIMS.length-1;i>=0;i--)if(HANIMS[i].done)HANIMS.splice(i,1);
+}
+function hotelAlong(pts,p){
+  const n=pts.length-1,s=Math.max(0,Math.min(1,p))*n,i=Math.min(n-1,Math.floor(s)),u=s-i;
+  const a=pts[i],b=pts[i+1];
+  return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+}
+function hotelLights(){
+  HWINDOWS.forEach(w=>{w.m.material.emissiveIntensity=w.lit?0.9:0;});
+  hHEMI.intensity=0.95;hSUN.intensity=0.85;
+  hSC.background.copy(hDAY);hSC.fog.color.copy(hDAY);
+}
+const HSCENES={
+  round:{
+    cap:()=>'The Round Table is open. Everyone still in the game is invited to the terrace.',
+    run(){
+      hotelFlyTo('terrace',1800);
+      hotelQueue(0,6000,p=>{const o=(0.35+0.45*Math.abs(Math.sin(p*Math.PI*6)))*(1-p);HRINGS.forEach(r=>{r.material.opacity=o;});});
+    }
+  },
+  banish:{
+    cap:n=>`Number ${n} has been banished from the game.`,
+    run(){
+      hotelFlyTo('terrace',1600);
+      const f=hFigure(0xd23c3c);f.position.set(4,3.25,12.5);hSC.add(f);HFIGS.push(f);
+      const path=[[4,3.25,12.5],[8,0.05,22],[14,0,46]];
+      hotelQueue(1600,4400,p=>{
+        const q=hotelAlong(path,p);f.position.set(q[0],q[1],q[2]);
+        const op=p<0.7?1:Math.max(0,1-(p-0.7)/0.3);
+        f.traverse(o=>{if(o.material)o.material.opacity=op;});
+        if(p>=1)hSC.remove(f);
+      });
+    }
+  },
+  night:{
+    cap:()=>'Night falls. The lights go out across the hotel.',
+    run(){
+      hotelFlyTo('front',2000);
+      HWINDOWS.forEach((w,i)=>{const base=w.lit?0.9:0;hotelQueue(300+(i%14)*160,900,p=>{w.m.material.emissiveIntensity=base*(1-p);});});
+      hotelQueue(0,4000,p=>{hHEMI.intensity=0.95-0.6*p;hSUN.intensity=0.85-0.75*p;hSC.background.lerpColors(hDAY,hNIGHT,p);hSC.fog.color.lerpColors(hDAY,hNIGHT,p);});
+    }
+  },
+  murder:{
+    cap:n=>`Number ${n} was found in the hotel. The lights went out in one room.`,
+    run(n){
+      hotelFlyTo('front',1600);
+      const list=HWINDOWS.filter(w=>w.floor===1);
+      const w=list[(n*7)%list.length];
+      if(!w)return;
+      const steps=[1,0.25,0.9,0.1,0.6,0];
+      hotelQueue(1400,1800,p=>{w.m.material.emissiveIntensity=0.9*steps[Math.min(steps.length-1,Math.floor(p*steps.length))];});
+    }
+  }
+};
+function hotelPlay(s){
+  HANIMS.length=0;hTWEEN=null;
+  HFIGS.splice(0).forEach(f=>hSC.remove(f));
+  hotelLights();
+  hCURRENT=s;
+  hotelCaption(HSCENES[s.ev].cap(s.n));
+  $('replay').hidden=false;
+  HSCENES[s.ev].run(s.n);
+}
+function hotelReplay(){if(hCURRENT&&hR)hotelPlay(hCURRENT);}
+</script>
+<script>
+/* ---------- the frame loop and the controls ---------- */
+function hotelFrame(t){
+  if(!hSHOWN||!hR){hLOOP=false;return;}
+  requestAnimationFrame(hotelFrame);
+  const dt=hLAST?Math.min(50,t-hLAST):16;hLAST=t;
+  const k=dt/16.7;
+  const fx=-Math.sin(HLOOK.yaw),fz=-Math.cos(HLOOK.yaw),rx=Math.cos(HLOOK.yaw),rz=-Math.sin(HLOOK.yaw);
+  let mx=0,mz=0;
+  if(HHOLD.f){mx+=fx;mz+=fz;}
+  if(HHOLD.b){mx-=fx;mz-=fz;}
+  if(HHOLD.r){mx+=rx;mz+=rz;}
+  if(HHOLD.l){mx-=rx;mz-=rz;}
+  const dy=(HHOLD.u?0.18*k:0)-(HHOLD.d?0.18*k:0);
+  const moving=!!(mx||mz||dy);
+  if(moving)hTWEEN=null;
+  if(mx||mz){HPOS.x=Math.max(-90,Math.min(90,HPOS.x+mx*0.3*k));HPOS.z=Math.max(-90,Math.min(90,HPOS.z+mz*0.3*k));}
+  if(dy)HPOS.y=Math.max(1.2,Math.min(30,HPOS.y+dy));
+  hotelStepTween();
+  hotelRunAnims();
+  hotelSnowStep(k);
+  HCABINS.forEach(c=>{c.t=(c.t+0.00012*dt)%1;c.m.position.set(HLIFT_A[0]+(HLIFT_B[0]-HLIFT_A[0])*c.t,12.2,HLIFT_A[2]+(HLIFT_B[2]-HLIFT_A[2])*c.t);});
+  const bob=moving?0:0.2*Math.sin(t/1100);
+  hCAM.position.set(HPOS.x,HPOS.y+bob,HPOS.z);
+  hCAM.rotation.order='YXZ';hCAM.rotation.y=HLOOK.yaw;hCAM.rotation.x=HLOOK.pitch;
+  hR.render(hSC,hCAM);
+}
+function hotelControls(){
+  if(hCONTROLS)return;hCONTROLS=true;
+  document.querySelectorAll('[data-hold]').forEach(el=>{
+    const k=el.getAttribute('data-hold');
+    const on=e=>{HHOLD[k]=1;if(e.preventDefault)e.preventDefault();};
+    const off=()=>{HHOLD[k]=0;};
+    el.addEventListener('pointerdown',on);
+    el.addEventListener('pointerup',off);
+    el.addEventListener('pointerleave',off);
+    el.addEventListener('pointercancel',off);
+  });
+  const st=$('stage');
+  let drag=null;
+  st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};});
+  st.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    HLOOK.yaw-=(e.clientX-drag.x)*0.004;
+    HLOOK.pitch=Math.max(-1.2,Math.min(1.2,HLOOK.pitch-(e.clientY-drag.y)*0.003));
+    drag={x:e.clientX,y:e.clientY};hTWEEN=null;
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>st.addEventListener(t,()=>{drag=null;}));
+  window.addEventListener('keydown',e=>{if(!hSHOWN)return;const k=HKEYS[e.code];if(k){HHOLD[k]=1;if(e.preventDefault)e.preventDefault();}});
+  window.addEventListener('keyup',e=>{const k=HKEYS[e.code];if(k)HHOLD[k]=0;});
+  window.addEventListener('resize',()=>{if(hSHOWN)hotelResize();});
+}
+
+/* ---------- showing the screen: load the picture the first time it opens ---------- */
+function hotelShow(on){
+  hSHOWN=!!on;
+  if(!hSHOWN){for(const k in HHOLD)HHOLD[k]=0;return;}
+  hotelEnter();
+}
+function hotelEnter(){
+  if(!hSHOWN)return;
+  if(hLIB==='ready'){hotelReady();return;}
+  if(hLIB==='loading')return;
+  hotelLoadLibrary();
+}
+function hotelLoadLibrary(){
+  if(typeof window.THREE!=='undefined'&&window.THREE){hLIB='ready';hotelReady();return;}
+  hLIB='loading';
+  hotelMsg('Loading the 3D picture…');
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js';
+  s.onload=()=>{
+    if(typeof window.THREE!=='undefined'&&window.THREE){hLIB='ready';hotelEnter();}
+    else{hLIB='failed';hotelMsg(HNO_LIB);}
+  };
+  s.onerror=()=>{hLIB='failed';hotelMsg(HNO_LIB);};
+  document.head.appendChild(s);
+}
+function hotelReady(){
+  if(!hSHOWN)return;
+  if(!hBUILT){
+    try{hotelBuild();hotelControls();hBUILT=true;}
+    catch(e){hotelMsg('This browser cannot show the 3D hotel. Try another browser.');return;}
+  }
+  hotelResize();
+  hotelMsg('');
+  if(!hLOOP){hLOOP=true;hLAST=0;requestAnimationFrame(hotelFrame);}
+  const h=hashText();
+  if(h!==hPLAYED){
+    hPLAYED=h;
+    const s=hotelReadScene();
+    if(s&&s.bad)hotelCaption('That scene link is damaged. Ask the organiser to send it again.');
+    else if(s)hotelPlay(s);
+  }
+}
+</script>
+<script>
+/* ---------- Vote on your phone: pick one number. Your choice is encrypted before it leaves this phone. ---------- */
+const VKEY='les-arcs-vote-v1';
+let VS={vote:null,voted:{},me:0,pick:0,err:'',sending:false};
+function vLoad(){try{const d=JSON.parse(localStorage.getItem(VKEY)||'null');if(d&&typeof d==='object'){VS.vote=d.vote||null;VS.voted=d.voted||{};VS.me=Number(d.me)||0;}}catch(e){}}
+function vSave(){try{localStorage.setItem(VKEY,JSON.stringify({vote:VS.vote,voted:VS.voted,me:VS.me}));}catch(e){}}
+function vBytes(u){let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function vOpen(){return !!(VS.vote&&VS.vote.open&&Date.now()-(VS.vote.at||0)<3*3600*1000);}
+function vApply(msg){
+  if(msg.indexOf('VO1:')===0){
+    let d=null;try{d=JSON.parse(b64ToUtf8(msg.slice(4)));}catch(e){d=null;}
+    if(d&&d.v===1&&typeof d.t==='number'&&Array.isArray(d.c)&&d.k&&d.k.n&&d.k.e)VS.vote={t:d.t,e:Array.isArray(d.e)?d.e:d.c,c:d.c,k:{kty:'RSA',n:d.k.n,e:d.k.e},open:true,at:d.at||Date.now()};
+    return;
+  }
+  const m=/^VEND:(\d+)$/.exec(msg);
+  if(m&&VS.vote&&String(VS.vote.t)===m[1])VS.vote.open=false;
+}
+function vCatchUp(){
+  const topic=liveTopic();if(!topic||typeof fetch!=='function')return;
+  const since=Math.floor(Date.now()/1000)-6*3600;
+  fetch('https://ntfy.sh/'+topic+'/json?poll=1&since='+since).then(r=>r.ok?r.text():'').then(txt=>{
+    txt.split('\n').forEach(line=>{let d=null;try{d=JSON.parse(line);}catch(e){d=null;}if(d&&d.event==='message'&&typeof d.message==='string')vApply(d.message);});
+    vSave();refreshNav();if(hashText()==='vote')renderVote();
+  }).catch(()=>{});
+}
+function refreshNav(){const b=$('nav-vote');if(b)b.textContent=vOpen()?'Vote (open)':'Vote';}
+function renderVote(){
+  const box=$('vote-box');if(!box)return;
+  const err=VS.err?`<p class="warn">${esc(VS.err)}</p>`:'';
+  const head='<p class="kicker">Vote</p>';
+  if(!liveTopic()){box.innerHTML=head+'<h2>Not on yet</h2><p class="sub">The organiser has not turned on phone voting. Open the board link they post.</p>';return;}
+  const v=VS.vote;
+  if(!v||!vOpen()){
+    const got=v&&VS.voted[v.t]!==undefined?VS.voted[v.t]:null;
+    box.innerHTML=head+'<h2>No vote is open</h2><p class="sub">When the organiser opens the vote, this screen lights up. Keep this page open.</p>'+(got?`<p class="ok">Your last vote was for ${esc(got)}.</p>`:'');
+    return;
+  }
+  if(!VS.me){
+    box.innerHTML=head+`<h2>The vote is open</h2><p class="sub">Type your player number first. It is the number on your card.</p><div class="row"><input id="vme" inputmode="numeric" placeholder="Your number"><button class="btn pri" onclick="vSetMe()">Save my number</button></div>${err}`;
+    return;
+  }
+  const e=v.e||v.c;
+  if(e.indexOf(VS.me)<0){box.innerHTML=head+`<h2>Not in this vote</h2><p class="sub">Number ${esc(VS.me)} is not in the game for this vote, so you cannot vote. If that is wrong, tell the organiser.</p><div class="row"><button class="btn sm" onclick="vForget()">Use a different number</button></div>`;return;}
+  if(VS.voted[v.t]!==undefined){box.innerHTML=head+`<h2>Your vote is in</h2><p class="sub">You voted for ${esc(VS.voted[v.t])}. Votes cannot be changed. Wait for the result.</p>`;return;}
+  if(VS.pick){
+    box.innerHTML=head+`<h2>Vote for ${esc(VS.pick)}?</h2><p class="sub">Once you send it, you cannot change it.</p>${err}<div class="row"><button class="btn pri big" ${VS.sending?'disabled':''} onclick="vSend()">${VS.sending?'Sending…':'Send my vote'}</button><button class="btn" onclick="vCancel()">Not yet</button></div>`;
+    return;
+  }
+  const choices=v.c.filter(n=>n!==VS.me);
+  box.innerHTML=head+`<h2>Vote for one number</h2><p class="sub">You are number ${esc(VS.me)}. Tap the number you vote for. Nobody else sees your choice.</p>${err}<div class="vgrid">${choices.map(n=>`<button class="vbtn" onclick="vPick(${n})">${n}</button>`).join('')}</div><p class="mute"><button class="btn sm" onclick="vForget()">I am not number ${esc(VS.me)}</button></p>`;
+}
+function vSetMe(){const n=parseInt(String($('vme').value).trim(),10);if(!(n>=1&&n<=200)){VS.err='Type your player number, like 17.';renderVote();return;}VS.me=n;VS.err='';vSave();renderVote();}
+function vForget(){VS.me=0;VS.pick=0;VS.err='';vSave();renderVote();}
+function vPick(n){VS.pick=n;VS.err='';renderVote();}
+function vCancel(){VS.pick=0;renderVote();}
+async function vSend(){
+  const v=VS.vote;if(!v||!vOpen()||!VS.me||!VS.pick||VS.sending)return;
+  const fail=m=>{VS.sending=false;VS.err=m;renderVote();};
+  const topic=liveTopic();if(!topic)return fail('Phone voting is not on in this board. Ask the organiser.');
+  if(typeof crypto==='undefined'||!crypto.subtle)return fail('This browser cannot send a private vote. Try Chrome or Safari.');
+  VS.sending=true;VS.err='';renderVote();
+  try{
+    const key=await crypto.subtle.importKey('jwk',v.k,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+    const plain=new TextEncoder().encode(JSON.stringify({t:v.t,v:VS.me,c:VS.pick}));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},key,plain));
+    const r=await fetch('https://ntfy.sh/'+topic+'-v',{method:'POST',body:'VT1:'+vBytes(ct)});
+    if(!r.ok)throw new Error('status '+r.status);
+    VS.voted[v.t]=VS.pick;VS.pick=0;VS.sending=false;VS.err='';vSave();renderVote();
+  }catch(e){fail('Your vote did not send. Check the connection, then tap Send my vote again.');}
+}
+vLoad();
+/* ---------- start: the router decides which screen to show ---------- */
+function init(){
   try{const s=localStorage.getItem(KEY);if(s)B=JSON.parse(s);}catch(e){B=null;}
   fromHash();
-  render();
   setInterval(tick,1000);
-  window.addEventListener('hashchange',()=>{fromHash();render();});
-})();
+  window.addEventListener('hashchange',()=>{fromHash();route();});
+  route();
+}
+init();
 </script>
 </body>
 </html>

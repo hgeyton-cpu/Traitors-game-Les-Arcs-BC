@@ -17,6 +17,8 @@ h1{font-size:2rem;margin:.1em 0 .3em;color:var(--gold2);font-weight:700}
 .say{margin:.6em 0}
 .mute{color:var(--mute);font-size:15px}
 .warn{color:var(--warn);font:600 15px system-ui,sans-serif}
+label{display:block;color:var(--mute);font-size:14px;margin:10px 0 4px}
+input{width:100%;font:inherit;color:var(--ink);background:#0d1424;border:1px solid var(--line);border-radius:6px;padding:10px;min-height:46px}
 .btn{width:100%;min-height:52px;padding:12px 18px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 16px system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -54,7 +56,16 @@ function showRole(){
   if(r.err||isSeen(r.d)){render();return;}
   markSeen(r.d);SHOW=true;render();
 }
+const PKEY='les-arcs-pupil-ok-v1',PUPIL='6767';
+let GERR='';
+function pupilOk(){try{return localStorage.getItem(PKEY)==='1';}catch(e){return false;}}
+function pupilUnlock(){
+  if(String($('pupilpin').value).trim()===PUPIL){try{localStorage.setItem(PKEY,'1');}catch(e){}GERR='';render();return;}
+  GERR='That code is not right. Ask the organiser.';render();
+}
+function gateHtml(){return '<p class="kicker">Brighton College ski trip · Les Arcs</p><h1>Your role</h1><section class="panel"><p class="say">Enter the pupils’ code from the organiser.</p><label for="pupilpin">Code</label><input id="pupilpin" inputmode="numeric" autocomplete="off"><div style="height:10px"></div><button class="btn" onclick="pupilUnlock()">Open</button>'+(GERR?`<p class="warn">${esc(GERR)}</p>`:'')+'</section>';}
 function render(){
+  if(!pupilOk()){$('app').innerHTML=gateHtml();return;}
   const r=readCode();
   let h='<p class="kicker">Brighton College ski trip · Les Arcs</p><h1>Your role</h1>';
   if(r.err){
