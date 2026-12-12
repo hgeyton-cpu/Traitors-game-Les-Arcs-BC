@@ -349,14 +349,14 @@ function saveSettings(){
   c.lodgeUrl=v('f-lodge');
   if(!/^\d{0,8}$/.test(v('f-pin')))throw new Error('The PIN is digits only, or leave it empty.');
   c.pin=v('f-pin');
+  c.perDay=int('f-perday',1,2,'Banishments per day');
+  c.mx=int('f-mx',1,2,'Murders per night');
   if(!S.started){
     c.count=int('f-count',6,150,'Players');
     c.traitors=int('f-traitors',1,Math.floor(c.count/3),'Traitors');
     c.days=int('f-days',1,14,'Days');
     if(!/^\d{4}-\d{2}-\d{2}$/.test(v('f-first')))throw new Error('First day must be a date.');
     c.first=v('f-first');
-    c.perDay=int('f-perday',1,2,'Banishments per day');
-    c.mx=int('f-mx',1,2,'Murders per night');
     S.setupOff=S.setupOff.filter(n=>n<=c.count).slice(0,c.traitors);
     S.setupPis=v('f-pis')?int('f-pis',1,c.count,'Detective number'):0;
   }
@@ -366,8 +366,8 @@ function saveSettings(){
 function setupCard(){return`<div class="card"><h2>Traitor numbers</h2><p class="mute">Tap the numbers of the Traitors (${S.setupOff.length} of ${S.cfg.traitors} chosen). Leave them unchosen to pick at random when you start.</p><div class="grid">${range(S.cfg.count).map(n=>numBtn(n,S.setupOff.includes(n),`act(()=>toggleOff(${n}))`)).join('')}</div><label for="f-pis">Detective number (optional, must be Faithful)</label><input id="f-pis" inputmode="numeric" value="${S.setupPis||''}"><div class="row"><button class="btn pri" onclick="act(setupAndStart)">Start the game</button></div></div>`;}
 function viewSettings(){
   const c=S.cfg,dis=S.started?' disabled':'';
-  const opt=(id,vals,cur)=>`<select id="${id}"${dis}>${vals.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;
-  let h=`<div class="card"><h2>Game settings</h2>${S.started?'<p class="mute">The game is running, so the numbers of players, Traitors, days and rules are fixed. You can still change the times, the page addresses and the PIN.</p>':''}<div class="fgrid">
+  const opt=(id,vals,cur)=>`<select id="${id}">${vals.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;
+  let h=`<div class="card"><h2>Game settings</h2>${S.started?'<p class="mute">The game is running, so the numbers of players, Traitors and days are fixed. You can still change banishments per day and murders per night (they apply from the next Round Table or night), plus the times, the page addresses and the PIN.</p>':''}<div class="fgrid">
   <div><label for="f-count">Players (numbered 1 to N)</label><input id="f-count" inputmode="numeric" value="${c.count}"${dis}></div>
   <div><label for="f-traitors">Traitors</label><input id="f-traitors" inputmode="numeric" value="${c.traitors}"${dis}></div>
   <div><label for="f-days">Days</label><input id="f-days" inputmode="numeric" value="${c.days}"${dis}></div>
