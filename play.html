@@ -168,6 +168,10 @@ const KEY='les-arcs-play-board-v3';
 let B=null,E='',GERR='',SCENES=[];
 const TXT={a:'Still in the game, as far as the board shows.',bf:'Banished. You were a Traitor.',bo:'Banished. You were Faithful.',mu:'Murdered in the night.',of:'Still in the game at the end. You were a Traitor.'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function namesList(){return(B&&Array.isArray(B.nm)&&B.nm.length)?B.nm:((VS.vote&&Array.isArray(VS.vote.nm))?VS.vote.nm:[]);}
+function who(n){return(namesList()[Number(n)-1]||'')||String(n);}
+function label(n){return(namesList()[Number(n)-1]||'')||('Number '+n);}
+function nameNum(raw){const s=String(raw).trim();const m=/^#?\s*(\d+)$/.exec(s);if(m)return Number(m[1]);const q=s.toLowerCase().replace(/\s+/g,' ');const hits=namesList().map((x,i)=>[String(x||'').trim().toLowerCase().replace(/\s+/g,' '),i+1]).filter(h=>h[0]&&h[0]===q);return hits.length===1?hits[0][1]:NaN;}
 function b64ToUtf8(s){let t=String(s).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
 function decodeBoard(text){
   const m=/LA1:([A-Za-z0-9_\-]+)/.exec(String(text));
@@ -191,9 +195,9 @@ function fromHash(){const h=hashText();if(h.indexOf('LA1:')>=0){try{setBoard(h);
 function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function tick(){const el=$('cd');if(!el||!B||!B.end)return;const left=B.end-Date.now();el.textContent=left>0?`${fmt(left)} left in the Round Table`:'Time is up. Ballot next.';}
 function checkMe(){
-  const out=$('meout'),n=parseInt(String($('me').value).replace('#','').trim(),10);
-  if(!B||!(n>=1&&n<=B.ps.length)){if(out)out.textContent='There is no number like that on this board.';return;}
-  if(out)out.textContent=`Number ${n}: ${TXT[B.ps[n-1]]||'not known yet.'}`;
+  const out=$('meout'),n=nameNum($('me').value);
+  if(!B||!(n>=1&&n<=B.ps.length)){if(out)out.textContent='There is no name or number like that on this board.';return;}
+  if(out)out.textContent=`${label(n)}: ${TXT[B.ps[n-1]]||'not known yet.'}`;
 }
 function pasteBox(){return`<label for="paste">Paste a board code (starts with LA1)</label><textarea id="paste" rows="2"></textarea><div class="row"><button class="btn" onclick="pasteBoard()">Show the board</button></div>`;}
 function pasteBoard(){try{setBoard($('paste').value);}catch(e){E=e.message;}route();}
@@ -209,8 +213,8 @@ function render(){
   if(!B){app.innerHTML=err+linksPanel()+`<section class="panel"><h2>No board yet</h2><p class="sub">Open the link the organiser posted, or paste the board code here.</p>${pasteBox()}</section>`;return;}
   const ps=B.ps,n=ps.length,pd=B.pd||2,mx=B.mx||1;
   const on=ps.filter(s=>s==='a'||s==='of').length;
-  const list=c=>ps.map((s,i)=>s===c?i+1:0).filter(Boolean).join(', ')||'none';
-  const sides=ps.map((s,i)=>s==='bf'?`${i+1} Traitor`:s==='bo'?`${i+1} Faithful`:'').filter(Boolean).join(', ')||'none';
+  const list=c=>ps.map((s,i)=>s===c?who(i+1):'').filter(Boolean).join(', ')||'none';
+  const sides=ps.map((s,i)=>s==='bf'?`${who(i+1)} Traitor`:s==='bo'?`${who(i+1)} Faithful`:'').filter(Boolean).join(', ')||'none';
   app.innerHTML=err+`
   <section class="panel now">
     <p class="kicker">${esc(B.dt||'')} · Turn ${esc(B.day||1)}</p>
@@ -224,9 +228,9 @@ function render(){
   <section class="panel"><h2>In the game</h2><p>${on} of ${n} as far as the board shows.</p><p class="sub">Banished: ${esc(sides)}</p><p class="sub">Murdered in the night: ${esc(list('mu'))}</p>${B.win?`<p class="sub">Traitors still in the game at the end: ${esc(list('of'))}</p>`:''}</section>
   ${B.hotel?hotelPanel(B.hotel):''}
   ${linksPanel()}
-  <section class="panel"><h2>Am I still here?</h2><div class="row"><input id="me" inputmode="numeric" placeholder="Your number"><button class="btn" onclick="checkMe()">Check</button></div><p id="meout"></p></section>
+  <section class="panel"><h2>Am I still here?</h2><div class="row"><input id="me" placeholder="Your name or number"><button class="btn" onclick="checkMe()">Check</button></div><p id="meout"></p></section>
   <section class="panel"><h2>How it works</h2><ul class="rules">
-    <li>Each Round Table has ${pd} banishment${pd>1?'s':''}. Everyone still in the game votes for one number, and the most votes is banished. A tie means a re-vote between the tied numbers only.</li>
+    <li>Each Round Table has ${pd} banishment${pd>1?'s':''}. Everyone still in the game votes for one name, and the most votes is banished. A tie means a re-vote between the tied names only.</li>
     <li>Each night the Traitors murder ${mx} Faithful. The news comes at the start of the next meeting.</li>
     <li>The Faithful win when every Traitor is banished. The Traitors win if no Faithful are left. There is no set number of turns: the game carries on until one side wins, or the organiser ends it.</li>
   </ul></section>
@@ -269,7 +273,7 @@ const METHODS=[
 ];
 function sceneHtml(n){
   const m=METHODS[(n*5+3)%METHODS.length];
-  return `<div class="scene"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#120c18"/><rect y="132" width="320" height="48" fill="#2b1f33"/><rect x="18" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><rect x="244" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><path class="glow" d="M120 40 L200 40 L240 132 L80 132 Z" fill="#ffd27a"/><circle class="lamp" cx="160" cy="26" r="9" fill="#ffd27a"/><g class="fig"><circle cx="160" cy="112" r="8" fill="#d9d3e6"/><rect x="150" y="119" width="20" height="26" rx="6" fill="#d9d3e6"/></g></svg><p class="scene-text">Number ${n} was found in the ${esc(m.room)}. ${esc(m.line)}</p></div>`;
+  return `<div class="scene"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#120c18"/><rect y="132" width="320" height="48" fill="#2b1f33"/><rect x="18" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><rect x="244" y="58" width="58" height="74" rx="3" fill="#3f2d47"/><path class="glow" d="M120 40 L200 40 L240 132 L80 132 Z" fill="#ffd27a"/><circle class="lamp" cx="160" cy="26" r="9" fill="#ffd27a"/><g class="fig"><circle cx="160" cy="112" r="8" fill="#d9d3e6"/><rect x="150" y="119" width="20" height="26" rx="6" fill="#d9d3e6"/></g></svg><p class="scene-text">${esc(label(n))} was found in the ${esc(m.room)}. ${esc(m.line)}</p></div>`;
 }
 function sceneOverlay(n){return `<div class="scn" role="dialog" aria-label="Scene"><div class="scn-in">${sceneHtml(n)}<div class="row" style="justify-content:center"><button class="btn" onclick="nextScene()">${SCENES.length>1?'Next':'Close'}</button></div></div></div>`;}
 function nextScene(){SCENES.shift();render();}
@@ -1060,7 +1064,7 @@ function vOpen(){return !!(VS.vote&&VS.vote.open&&Date.now()-(VS.vote.at||0)<3*3
 function vApply(msg){
   if(msg.indexOf('VO1:')===0){
     let d=null;try{d=JSON.parse(b64ToUtf8(msg.slice(4)));}catch(e){d=null;}
-    if(d&&d.v===1&&typeof d.t==='number'&&Array.isArray(d.c)&&d.k&&d.k.n&&d.k.e)VS.vote={t:d.t,e:Array.isArray(d.e)?d.e:d.c,c:d.c,k:{kty:'RSA',n:d.k.n,e:d.k.e},open:true,at:d.at||Date.now()};
+    if(d&&d.v===1&&typeof d.t==='number'&&Array.isArray(d.c)&&d.k&&d.k.n&&d.k.e)VS.vote={t:d.t,gid:d.gid||'',e:Array.isArray(d.e)?d.e:d.c,c:d.c,nm:Array.isArray(d.nm)?d.nm:null,k:{kty:'RSA',n:d.k.n,e:d.k.e},open:true,at:d.at||Date.now()};
     return;
   }
   const m=/^VEND:(\d+)$/.exec(msg);
@@ -1075,6 +1079,36 @@ function vCatchUp(){
   }).catch(()=>{});
 }
 function refreshNav(){const b=$('nav-vote');if(b)b.textContent=vOpen()?'Vote (open)':'Vote';}
+const LKEY='les-arcs-login-v1',LSKEY='les-arcs-signed-v1';
+function loginGet(){try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');return d&&d.n&&d.sec?d:null;}catch(e){return null;}}
+function loginPut(d){try{localStorage.setItem(LKEY,JSON.stringify(d));}catch(e){}}
+function b64BytesOf(s){let t=String(s).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function pinDigest(pin,saltText){
+  const salt=saltText?b64BytesOf(saltText):crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},key,256);
+  return{s:vBytes(salt),h:vBytes(new Uint8Array(bits))};
+}
+function signedIn(){try{const d=JSON.parse(sessionStorage.getItem(LSKEY)||'null');const L=loginGet();return!!(d&&L&&L.pin&&d.n===L.n&&d.sec===L.sec);}catch(e){return false;}}
+function signOut(){try{sessionStorage.removeItem(LSKEY);}catch(e){}VS.me=0;VS.pick=0;VS.err='';renderVote();}
+async function loginPin(){
+  const L=loginGet();const pin=String($('pinin')?$('pinin').value:'').trim();
+  if(!L||!L.pin){VS.err='Open your login link first.';renderVote();return;}
+  if(!/^\d{4}$/.test(pin)){VS.err='Type your 4-digit PIN.';renderVote();return;}
+  const d=await pinDigest(pin,L.pin.s);
+  if(d.h!==L.pin.h){VS.err='That PIN is not right. Ask the organiser if you have forgotten it.';renderVote();return;}
+  try{sessionStorage.setItem(LSKEY,JSON.stringify({n:L.n,sec:L.sec}));}catch(e){}
+  VS.err='';VS.me=L.n;renderVote();
+}
+async function loginSetPin(){
+  const L=loginGet();if(!L){VS.err='Open your login link first.';renderVote();return;}
+  const a=String($('pinnew')?$('pinnew').value:'').trim(),b=String($('pinnew2')?$('pinnew2').value:'').trim();
+  if(!/^\d{4}$/.test(a)){VS.err='Choose a 4-digit PIN.';renderVote();return;}
+  if(a!==b){VS.err='The two PINs do not match.';renderVote();return;}
+  L.pin=await pinDigest(a);loginPut(L);
+  try{sessionStorage.setItem(LSKEY,JSON.stringify({n:L.n,sec:L.sec}));}catch(e){}
+  VS.err='';VS.me=L.n;renderVote();
+}
 function renderVote(){
   const box=$('vote-box');if(!box)return;
   const err=VS.err?`<p class="warn">${esc(VS.err)}</p>`:'';
@@ -1083,42 +1117,40 @@ function renderVote(){
   const v=VS.vote;
   if(!v||!vOpen()){
     const got=v&&VS.voted[v.t]!==undefined?VS.voted[v.t]:null;
-    box.innerHTML=head+'<h2>No vote is open</h2><p class="sub">When the organiser opens the vote, this screen lights up. Keep this page open.</p>'+(got?`<p class="ok">Your last vote was for ${esc(got)}.</p>`:'');
+    box.innerHTML=head+'<h2>No vote is open</h2><p class="sub">When the organiser opens the vote, this screen lights up. Keep this page open.</p>'+(got?`<p class="ok">Your last vote was for ${esc(label(got))}.</p>`:'');
     return;
   }
-  if(!VS.me){
-    box.innerHTML=head+`<h2>The vote is open</h2><p class="sub">Type your player number first. It is the number on your card.</p><div class="row"><input id="vme" inputmode="numeric" placeholder="Your number"><button class="btn pri" onclick="vSetMe()">Save my number</button></div>${err}`;
-    return;
-  }
+  const L=loginGet();
+  if(!L){box.innerHTML=head+'<h2>Sign in first</h2><p class="sub">This phone has no login yet. Open the login link the organiser sent you. It asks you to set a PIN.</p>';return;}
+  if(L.gid&&v.gid&&L.gid!==v.gid){box.innerHTML=head+'<h2>Old login</h2><p class="sub">This login is for an earlier game. Open the new login link the organiser sent you.</p>';return;}
+  if(!L.pin){box.innerHTML=head+`<h2>Set your PIN</h2><p class="sub">Choose a 4-digit PIN for ${esc(label(L.n))}. You use it to sign in on this phone.</p><label for="pinnew">PIN</label><input id="pinnew" inputmode="numeric" maxlength="4"><label for="pinnew2">Type it again</label><input id="pinnew2" inputmode="numeric" maxlength="4"><div class="row"><button class="btn pri" onclick="loginSetPin()">Save my PIN</button></div>${err}`;return;}
+  if(!signedIn()){box.innerHTML=head+`<h2>Sign in</h2><p class="sub">${esc(label(L.n))}, type your PIN.</p><div class="row"><input id="pinin" inputmode="numeric" maxlength="4" placeholder="PIN"><button class="btn pri" onclick="loginPin()">Sign in</button></div>${err}`;return;}
+  VS.me=L.n;
   const e=v.e||v.c;
-  if(e.indexOf(VS.me)<0){box.innerHTML=head+`<h2>Not in this vote</h2><p class="sub">Number ${esc(VS.me)} is not in the game for this vote, so you cannot vote. If that is wrong, tell the organiser.</p><div class="row"><button class="btn sm" onclick="vForget()">Use a different number</button></div>`;return;}
-  if(VS.voted[v.t]!==undefined){box.innerHTML=head+`<h2>Your vote is in</h2><p class="sub">You voted for ${esc(VS.voted[v.t])}. Votes cannot be changed. Wait for the result.</p>`;return;}
-  if(VS.pick){
-    box.innerHTML=head+`<h2>Vote for ${esc(VS.pick)}?</h2><p class="sub">Once you send it, you cannot change it.</p>${err}<div class="row"><button class="btn pri big" ${VS.sending?'disabled':''} onclick="vSend()">${VS.sending?'Sending…':'Send my vote'}</button><button class="btn" onclick="vCancel()">Not yet</button></div>`;
-    return;
-  }
+  if(e.indexOf(VS.me)<0){box.innerHTML=head+`<h2>Not in this vote</h2><p class="sub">${esc(label(VS.me))} is not in the game for this vote, so you cannot vote. If that is wrong, tell the organiser.</p><div class="row"><button class="btn sm" onclick="signOut()">Sign out</button></div>`;return;}
+  if(VS.voted[v.t]!==undefined){box.innerHTML=head+`<h2>Your vote is in</h2><p class="sub">You voted for ${esc(label(VS.voted[v.t]))}. Votes cannot be changed. Wait for the result.</p>`;return;}
+  if(VS.pick){box.innerHTML=head+`<h2>Vote for ${esc(label(VS.pick))}?</h2><p class="sub">Once you send it, you cannot change it.</p>${err}<div class="row"><button class="btn pri big" ${VS.sending?'disabled':''} onclick="vSend()">${VS.sending?'Sending…':'Send my vote'}</button><button class="btn" onclick="vCancel()">Not yet</button></div>`;return;}
   const choices=v.c.filter(n=>n!==VS.me);
-  box.innerHTML=head+`<h2>Vote for one number</h2><p class="sub">You are number ${esc(VS.me)}. Tap the number you vote for. Nobody else sees your choice.</p>${err}<div class="vgrid">${choices.map(n=>`<button class="vbtn" onclick="vPick(${n})">${n}</button>`).join('')}</div><p class="mute"><button class="btn sm" onclick="vForget()">I am not number ${esc(VS.me)}</button></p>`;
+  box.innerHTML=head+`<h2>Vote for one name</h2><p class="sub">You are ${esc(label(VS.me))}. Tap the name you vote for. Nobody else sees your choice.</p>${err}<div class="vgrid">${choices.map(n=>`<button class="vbtn" onclick="vPick(${n})">${esc(who(n))}</button>`).join('')}</div><p class="mute"><button class="btn sm" onclick="signOut()">Sign out</button></p>`;
 }
-function vSetMe(){const n=parseInt(String($('vme').value).trim(),10);if(!(n>=1&&n<=200)){VS.err='Type your player number, like 17.';renderVote();return;}VS.me=n;VS.err='';vSave();renderVote();}
-function vForget(){VS.me=0;VS.pick=0;VS.err='';vSave();renderVote();}
 function vPick(n){VS.pick=n;VS.err='';renderVote();}
 function vCancel(){VS.pick=0;renderVote();}
 async function vSend(){
-  const v=VS.vote;if(!v||!vOpen()||!VS.me||!VS.pick||VS.sending)return;
+  const v=VS.vote,L=loginGet();if(!v||!vOpen()||!L||!L.pin||!VS.pick||VS.sending)return;
   const fail=m=>{VS.sending=false;VS.err=m;renderVote();};
   const topic=liveTopic();if(!topic)return fail('Phone voting is not on in this board. Ask the organiser.');
   if(typeof crypto==='undefined'||!crypto.subtle)return fail('This browser cannot send a private vote. Try Chrome or Safari.');
   VS.sending=true;VS.err='';renderVote();
   try{
     const key=await crypto.subtle.importKey('jwk',v.k,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-    const plain=new TextEncoder().encode(JSON.stringify({t:v.t,v:VS.me,c:VS.pick}));
+    const plain=new TextEncoder().encode(JSON.stringify({t:v.t,v:L.n,c:VS.pick,s:L.sec}));
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},key,plain));
     const r=await fetch('https://ntfy.sh/'+topic+'-v',{method:'POST',body:'VT1:'+vBytes(ct)});
     if(!r.ok)throw new Error('status '+r.status);
     VS.voted[v.t]=VS.pick;VS.pick=0;VS.sending=false;VS.err='';vSave();renderVote();
   }catch(e){fail('Your vote did not send. Check the connection, then tap Send my vote again.');}
 }
+
 vLoad();
 /* ---------- start: the router decides which screen to show ---------- */
 function init(){
